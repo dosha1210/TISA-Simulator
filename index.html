@@ -204,45 +204,6 @@
   .detail-links a:active{background:#eef4f0}
   .warn-line{font-size:12.5px;color:#b96a00;line-height:1.6;margin:10px 2px 0}
 
-  /* precheck */
-  .pre-item{background:#fff;border-radius:18px;padding:18px;margin-bottom:12px}
-  .pre-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-  .pre-head .mark{
-    flex:0 0 auto;width:26px;height:26px;border-radius:50%;
-    border:1.5px solid #ccd3ce;background:#fff;color:#8a908c;
-    display:grid;place-items:center;font-size:13px;font-weight:700}
-  .pre-item.done .pre-head .mark{background:#00a651;border-color:#00a651;color:#fff}
-  .pre-head h3{font-size:16px;margin:0;flex:1}
-  .pre-head .state{font-size:12.5px;color:#a8adaa}
-  .pre-item.done .pre-head .state{color:#00a651;font-weight:700}
-  .pre-amount{background:#f5f6f5;border-radius:14px;padding:6px 16px;display:flex;
-    align-items:center;gap:8px;border:1.5px solid transparent}
-  .pre-amount.err{border-color:#d92d20}
-  .pre-amount .cur{font-size:15px;color:#6d736f;font-weight:600}
-  .pre-amount input{flex:1;border:0;outline:0;font-size:24px;font-weight:700;
-    padding:12px 0;min-width:0;background:none;font-variant-numeric:tabular-nums}
-  .pre-amount input.num-long{font-size:19px}
-  .pre-amount input.num-xlong{font-size:15px}
-  .pre-sub{font-size:12.5px;color:#8a908c;margin:10px 2px 0;line-height:1.6}
-  .pre-search{display:flex;align-items:center;gap:8px;background:#f5f6f5;border-radius:12px;
-    padding:0 14px;height:46px;color:#8a908c;margin-bottom:10px}
-  .pre-search input{flex:1;border:0;outline:0;font-size:15px;background:none;color:#1a1d1b;min-width:0}
-  .pre-fund-list{max-height:264px;overflow-y:auto;overscroll-behavior:contain;
-    border:1px solid #eef0ee;border-radius:14px}
-  .pre-fund{display:block;width:100%;text-align:left;padding:11px 14px;font-size:14px;line-height:1.5}
-  .pre-fund + .pre-fund{border-top:1px solid #f2f4f2}
-  .pre-fund span{display:block;font-size:12px;color:#8a908c;margin-top:2px}
-  .pre-fund.on{background:#e6f2ec;font-weight:600}
-  .pre-selected{font-size:14px;font-weight:600;line-height:1.55;margin:12px 2px 0;display:none}
-  .pre-selected.show{display:block}
-  .channel{display:flex;align-items:center;gap:12px;padding:12px 2px}
-  .channel + .channel{border-top:1px solid #eef0ee}
-  .channel .grow{flex:1;min-width:0}
-  .channel b{display:block;font-size:15px}
-  .channel span{font-size:12.5px;color:#8a908c}
-  .channel a{flex:0 0 auto;font-size:14px;font-weight:700;color:#006b3f;text-decoration:none;
-    border:1px solid #d8ded9;border-radius:10px;padding:9px 14px;background:#fff}
-  .channel a:active{background:#eef4f0}
   .compare-line{font-size:12.5px;color:#8a908c;margin:12px 2px 0;line-height:1.6;
     overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
   .compare-line b{color:#4a504c}
@@ -573,22 +534,21 @@
   <ol id="taskList">
     <li data-step="0"><span class="mark">1</span>聊天室詢問</li>
     <li data-step="1"><span class="mark">2</span>銀行首頁</li>
-    <li data-step="2"><span class="mark">3</span>開始前確認</li>
-    <li data-step="3"><span class="mark">4</span>開立信託戶</li>
-    <li data-step="4"><span class="mark">5</span>風險評估</li>
-    <li data-step="5"><span class="mark">6</span>簽署特約</li>
-    <li data-step="6"><span class="mark">7</span>選擇基金</li>
-    <li data-step="7"><span class="mark">8</span>設定定期定額</li>
-    <li data-step="8"><span class="mark">9</span>確認申購</li>
-    <li data-step="9"><span class="mark">10</span>申購完成</li>
-    <li data-step="10"><span class="mark">11</span>查看扣款提醒</li>
-    <li data-step="11"><span class="mark">12</span>快轉至扣款日</li>
-    <li data-step="12"><span class="mark">13</span>查看簡訊</li>
-    <li data-step="13"><span class="mark">14</span>查看對帳單</li>
-    <li data-step="14" hidden><span class="mark">15</span>申購同一檔被拒（換別檔可以）</li>
-    <li data-step="15" hidden><span class="mark">16</span>快轉6個月</li>
-    <li data-step="16" hidden><span class="mark">17</span>模擬補款</li>
-    <li data-step="17" hidden><span class="mark">18</span>重新申購</li>
+    <li data-step="2"><span class="mark">3</span>開立信託戶</li>
+    <li data-step="3"><span class="mark">4</span>風險評估</li>
+    <li data-step="4"><span class="mark">5</span>簽署特約</li>
+    <li data-step="5"><span class="mark">6</span>選擇基金</li>
+    <li data-step="6"><span class="mark">7</span>設定定期定額</li>
+    <li data-step="7"><span class="mark">8</span>確認申購</li>
+    <li data-step="8"><span class="mark">9</span>申購完成</li>
+    <li data-step="9"><span class="mark">10</span>查看扣款提醒</li>
+    <li data-step="10"><span class="mark">11</span>快轉至扣款日</li>
+    <li data-step="11"><span class="mark">12</span>查看簡訊</li>
+    <li data-step="12"><span class="mark">13</span>查看對帳單</li>
+    <li data-step="13" hidden><span class="mark">14</span>申購同一檔被拒（換別檔可以）</li>
+    <li data-step="14" hidden><span class="mark">15</span>快轉6個月</li>
+    <li data-step="15" hidden><span class="mark">16</span>模擬補款</li>
+    <li data-step="16" hidden><span class="mark">17</span>重新申購</li>
   </ol>
   <div class="event-box" id="eventBox" hidden>
     <h3>突發狀況 · 獨立情境演練</h3>
@@ -826,58 +786,16 @@
       </div>
     </div>
     <div class="cta" id="fundCta">
-      <button class="btn" type="button" data-go="precheck">開始申購</button>
+      <button class="btn" type="button" id="fundStartBtn">開始申購</button>
     </div>
   </section>
 
 
-  <!-- 開始前確認 -->
-  <section class="screen" data-screen="precheck">
-    <div class="appbar">
-      <span class="side"><button class="iconbtn" data-go="fund" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
-      <h1>開始前確認</h1><span class="side"></span>
-    </div>
-    <div class="scroll">
-      <div class="pre-item" id="preItemAmount">
-        <div class="pre-head"><span class="mark">1</span><h3>每月扣款金額</h3><span class="state">未完成</span></div>
-        <div class="pre-amount" id="preAmountBox">
-          <span class="cur">NT$</span>
-          <input id="preAmount" type="text" inputmode="numeric" aria-label="每月扣款金額">
-        </div>
-        <p class="error" id="preAmountError">每月扣款金額最低為 NT$1,000</p>
-        <p class="pre-sub">最低依級別：TISA 級別 NT$1,000、R 級別 NT$3,000，僅定期定額。每月依系統上限 NT$100,000，基金上限更低者照基金。基金會在風險評估後再選。</p>
-      </div>
-
-
-      <div class="pre-item" id="preItemChannel">
-        <div class="pre-head"><span class="mark">2</span><h3>查詢管道</h3><span class="state">未完成</span></div>
-        <div class="channel">
-          <div class="grow"><b>集保 TISA 帳戶查詢平台</b><span>TISA 基金查詢</span></div>
-          <a href="https://tisa.tdcc.com.tw/home/bas101" target="_blank" rel="noopener">開啟</a>
-        </div>
-        <div class="channel">
-          <div class="grow"><b>銷售機構</b><span>集保平台銷售機構查詢</span></div>
-          <a href="https://tisa.tdcc.com.tw/home/bas201" target="_blank" rel="noopener">開啟</a>
-        </div>
-        <div class="channel">
-          <div class="grow"><b>公開說明書</b><span>經理公司網站／公開資訊觀測站</span></div>
-          <a href="https://mops.twse.com.tw/" target="_blank" rel="noopener">開啟</a>
-        </div>
-        <button class="agree" type="button" id="preChannelBtn" aria-pressed="false">
-          <span class="box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span>
-          我已知道查詢管道
-        </button>
-      </div>
-    </div>
-    <div class="cta">
-      <button class="btn" type="button" id="preBtn" disabled>開始申購</button>
-    </div>
-  </section>
 
   <!-- 開立特定金錢信託帳戶 -->
   <section class="screen" data-screen="trust">
     <div class="appbar">
-      <span class="side"><button class="iconbtn" data-go="precheck" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <span class="side"><button class="iconbtn" data-go="fund" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
       <h1>開立信託帳戶</h1><span class="side"></span>
     </div>
     <div class="scroll">
@@ -1363,8 +1281,8 @@
   var MONTHLY_SYSTEM_CAP = 100000;
   var state = { fund:null, amount:1000, day:6, risk:[null,null,null], riskDone:false, balanceShown:false,
                 agreed:false, setupDone:false, submitted:false, recommended:5000, contractNo:"",
-                preAmount:0, preAmountTooLong:false, amountTooLong:false,
-                preChannel:false, pickDone:false, statementReady:false, statementViewed:false,
+                setupAmount:0, amountTooLong:false,
+                pickDone:false, statementReady:false, statementViewed:false,
                 lineDone:false, homeVisited:false, trustDone:false, trustAgreed:false, kycRR:0, kycType:"",
                 fundConfirmed:false, balance:START_BALANCE, debitCount:0, units:0,
                 firstDate:null, nextDate:null, lastDate:null, simDate:null, lastNav:0, lastUnits:0,
@@ -1377,11 +1295,6 @@
                 branchSkipped:{} };
   function rrNum(rr){ return parseInt(String(rr).replace("RR",""),10) || 0; }
   function kycPass(){ return state.kycRR > 0 && !!state.fund && rrNum(state.fund.rr) <= state.kycRR; }
-  /* 開始前確認只確認金額與查詢管道；基金移到風險評估後再選 */
-  function precheckDone(){
-    return state.preAmount >= 1000 && state.preChannel &&
-      !amountLimitError(state.preAmount, null, state.preAmountTooLong);
-  }
   function eligibleFunds(){
     return state.kycRR > 0
       ? FUNDS.filter(function(f){ return rrNum(f.rr) <= state.kycRR; })
@@ -1467,14 +1380,14 @@
   /* task list */
   function updateTasks(){
     var fb = state.failureBranch;
-    var labels = ["聊天室詢問","銀行首頁","開始前確認","開立信託戶","風險評估","簽署特約",
+    var labels = ["聊天室詢問","銀行首頁","開立信託戶","風險評估","簽署特約",
       "選擇基金","設定定期定額","確認申購","申購完成","查看扣款提醒","快轉至扣款日",
       fb ? (state.branchSkipped.failSms ? "查看扣款失敗簡訊（已跳過）" : "查看扣款失敗簡訊") : "查看簡訊","查看對帳單",
       state.branchSkipped.rejection ? "申購同一檔被拒（已跳過）" : "申購同一檔被拒（換別檔可以）",
       state.branchSkipped.ff6 ? "快轉6個月（已換別檔）" : "快轉6個月",
       state.branchSkipped.topup ? "模擬補款（已跳過）" : "模擬補款",
       "重新申購"];
-    var done = [state.lineDone, state.homeVisited, precheckDone(), state.trustDone, kycPass(), state.agreed, state.pickDone,
+    var done = [state.lineDone, state.homeVisited, state.trustDone, kycPass(), state.agreed, state.pickDone,
                 state.setupDone, state.submitted, state.submitted, state.reminderViewed,
                 state.cycleDebited,
                 fb ? (state.failSmsViewed || !!state.branchSkipped.failSms) : state.smsViewed,
@@ -1484,20 +1397,20 @@
                 state.topUpAfterBanDone || !!state.branchSkipped.topup,
                 state.reapplied];
     /* 扣款失敗分支才顯示後段任務；失敗時沒有對帳單，隱藏該項 */
-    function visible(i){ return fb ? i !== 13 : i < 14; }
+    function visible(i){ return fb ? i !== 12 : i < 13; }
     function firstPending(){
       for(var i = 0; i < done.length; i++) if(visible(i) && !done[i]) return i;
       return -1;
     }
-    var stepOf = {line:0, home:1, precheck:2, trust:3, risk:4, terms:5, pick:6, fundDetail:6, setup:7, confirm:8, done:9, reminder:10, sms:12, email:13};
+    var stepOf = {line:0, home:1, trust:2, risk:3, terms:4, pick:5, fundDetail:5, setup:6, confirm:7, done:8, reminder:9, sms:11, email:12};
     var cur = (currentScreen in stepOf) ? stepOf[currentScreen] : -1;
     if(fb && !state.reapplied){
-      if(currentScreen === "sms") cur = 12;
+      if(currentScreen === "sms") cur = 11;
       else if(state.reapplying && (currentScreen === "pick" || currentScreen === "fundDetail"))
-        cur = done[14] ? 17 : 14;
-      else if(state.reapplying && (currentScreen === "setup" || currentScreen === "confirm")) cur = 17;
-      else if(state.contractTerminated && banActive()) cur = done[14] ? 15 : 14;
-      else if(state.contractTerminated) cur = done[16] ? 17 : 16;
+        cur = done[13] ? 16 : 13;
+      else if(state.reapplying && (currentScreen === "setup" || currentScreen === "confirm")) cur = 16;
+      else if(state.contractTerminated && banActive()) cur = done[13] ? 14 : 13;
+      else if(state.contractTerminated) cur = done[15] ? 16 : 15;
     }
     if(cur === -1 || !visible(cur) || done[cur]){
       cur = firstPending();
@@ -1819,7 +1732,7 @@
     else go("pick");
   });
 
-  /* fund list + precheck */
+  /* fund list */
   var list = $("#fundList");
   function feeText(f){ return f.fee ? f.fee + "／年" : "詳見詳細"; }
   function maxText(f){
@@ -1883,7 +1796,7 @@
     $("#detailRedoBtn").hidden = !over || banned;
     $("#detailFundclear").href =
       "https://www.fundclear.com.tw/fund-basic-info?site=onshore&key=" + f.no;
-    updatePrecheck();
+    updateTasks();
   }
 
   function renderFunds(){
@@ -1934,54 +1847,8 @@
   renderFunds();
 
 
-  function markPreItem(id, done){
-    var el = $(id);
-    el.classList.toggle("done", done);
-    el.querySelector(".mark").textContent = done ? "✓" : el.querySelector(".mark").dataset.n;
-    el.querySelector(".state").textContent = done ? "已完成" : "未完成";
-  }
-  ["#preItemAmount","#preItemChannel"].forEach(function(id, i){
-    $(id).querySelector(".mark").dataset.n = String(i + 1);
-  });
-  function updatePrecheck(){
-    var err = "";
-    if(state.preAmountTooLong){
-      err = amountLimitError(state.preAmount, null, true);
-    } else if(preAmountEl.value.trim() !== "" && state.preAmount < 1000){
-      err = "每月扣款金額最低依級別：TISA 級別 NT$1,000、R 級別 NT$3,000";
-    } else {
-      err = amountLimitError(state.preAmount, null, false);
-    }
-    $("#preAmountBox").classList.toggle("err", !!err);
-    var errEl = $("#preAmountError");
-    errEl.textContent = err;
-    errEl.classList.toggle("show", !!err);
-    markPreItem("#preItemAmount", state.preAmount >= 1000 && !err);
-    markPreItem("#preItemChannel", state.preChannel);
-    $("#preBtn").disabled = !precheckDone();
-    updateTasks();
-  }
-  var preAmountEl = $("#preAmount");
-  preAmountEl.addEventListener("input", function(){
-    var r = readAmountInput(preAmountEl);
-    state.preAmount = r.value;
-    state.preAmountTooLong = r.tooLong;
-    updatePrecheck();
-  });
-  preAmountEl.addEventListener("blur", function(){
-    if(state.preAmountTooLong) return;
-    preAmountEl.value = state.preAmount ? fmt(state.preAmount) : "";
-    preAmountEl.classList.toggle("num-long", state.preAmount >= 100000);
-  });
-  $("#preChannelBtn").addEventListener("click", function(){
-    var on = this.classList.toggle("on");
-    this.setAttribute("aria-pressed", on ? "true" : "false");
-    state.preChannel = on;
-    updatePrecheck();
-  });
-  $("#preBtn").addEventListener("click", function(){
-    if(!precheckDone()) return;
-    refreshRiskFundLine();
+  /* 基金頁開始申購：直接進信託戶（已開立則進風險評估），金額在設定頁填 */
+  $("#fundStartBtn").addEventListener("click", function(){
     go(state.trustDone ? "risk" : "trust");
   });
 
@@ -2006,7 +1873,6 @@
     this.disabled = false;
     updateTasks();
   });
-  updatePrecheck();
 
   function enterSetup(){
     if(!state.fund) return;
@@ -2022,7 +1888,7 @@
     $("#setupFund").innerHTML = esc(state.fund.name) +
       "<span>" + state.fund.cls + " 定期定額 · " + state.fund.rr + " · 最低 NT$" + fmt(state.fund.min) +
       " · 每月上限 " + maxText(state.fund) + "</span>";
-    var carry = state.preAmount > 0 ? state.preAmount : state.recommended;
+    var carry = state.setupAmount > 0 ? state.setupAmount : state.recommended;
     state.amountTooLong = false;
     amountEl.value = fmt(carry);
     amountEl.classList.toggle("num-long", carry >= 100000);
@@ -2030,9 +1896,8 @@
     $$("#amountChips button").forEach(function(c){
       c.classList.toggle("on", +c.dataset.amt === carry);
     });
-    $("#amountCompare").innerHTML = state.preAmount > 0
-      ? "沿用開始前確認金額 <b>NT$ " + fmt(state.preAmount) + "</b>，可直接修改 · 推薦金額 <b>NT$ " + fmt(state.recommended) + "</b>"
-      : "推薦金額 <b>NT$ " + fmt(state.recommended) + "</b>";
+    $("#amountCompare").innerHTML =
+      "推薦金額 <b>NT$ " + fmt(state.recommended) + "</b>";
     updateTasks();
     go("setup");
   }
@@ -2073,10 +1938,7 @@
   amountEl.addEventListener("input", function(){
     var r = readAmountInput(amountEl);
     state.amountTooLong = r.tooLong;
-    state.preAmount = r.value;
-    state.preAmountTooLong = r.tooLong;
-    preAmountEl.value = r.value ? fmt(r.value) : "";
-    updatePrecheck();
+    state.setupAmount = r.value;
     $$("#amountChips button").forEach(function(c){
       c.classList.toggle("on", +c.dataset.amt === r.value && !r.tooLong);
     });
@@ -2091,10 +1953,7 @@
   $$("#amountChips button").forEach(function(c){
     c.addEventListener("click", function(){
       state.amountTooLong = false;
-      state.preAmount = +c.dataset.amt;
-      state.preAmountTooLong = false;
-      preAmountEl.value = fmt(state.preAmount);
-      updatePrecheck();
+      state.setupAmount = +c.dataset.amt;
       amountEl.value = fmt(+c.dataset.amt);
       amountEl.classList.remove("num-long", "num-xlong");
       validateSetupAmount();
@@ -2148,6 +2007,7 @@
     clearError();
     state.setupDone = true;
     state.amount = v;
+    state.setupAmount = v;
     amountEl.value = fmt(v);
     var first = firstDebit(state.day);
     var end = new Date(first.getFullYear(), first.getMonth() + 23, state.day);
@@ -2808,10 +2668,9 @@
     state.submitted = false;
     state.recommended = 5000;
     state.contractNo = "";
-    state.preAmount = 0;
-    state.preAmountTooLong = false;
+    state.amount = 1000;
+    state.setupAmount = 0;
     state.amountTooLong = false;
-    state.preChannel = false;
     state.pickDone = false;
     state.statementReady = false;
     state.statementViewed = false;
@@ -2889,15 +2748,9 @@
     $("#firstDebitCap").textContent = "首次扣款 —";
     $("#holdUnits").textContent = "0.0000";
     $("#holdValue").textContent = "NT$ 0";
-    preAmountEl.value = "";
-    preAmountEl.classList.remove("num-long", "num-xlong");
-    $("#preAmountBox").classList.remove("err");
-    $("#preAmountError").classList.remove("show");
-    var pc = $("#preChannelBtn");
-    pc.classList.remove("on"); pc.setAttribute("aria-pressed", "false");
     $("#fundSearch").value = "";
     orgSel.value = ""; $("#filterCls").value = ""; $("#filterRr").value = "";
-    renderFunds(); updatePrecheck();
+    renderFunds();
     evState.active = null; evState.step = 0;
     evState.handled = {missing:false};
     $("#eventBox").hidden = true;
