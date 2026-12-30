@@ -1150,7 +1150,7 @@
       <button class="btn ghost" type="button" id="restartBtn" style="margin-top:10px">重新申購</button>
     </div>
     <div class="cta">
-      <button class="btn" type="button" id="ffBtn">快轉至首次扣款日前兩天</button>
+      <button class="btn" type="button" id="ffBtn">快轉至首次扣款日前一天</button>
       <button class="btn ghost" type="button" data-go="home">回首頁</button>
     </div>
   </section>
@@ -2137,7 +2137,7 @@
         dateStr(state.nextDate) + "）";
     } else {
       ff.disabled = false;
-      ff.textContent = (state.debitCount === 0 ? "快轉至首次扣款日前兩天（" : "快轉至扣款日前兩天（") +
+      ff.textContent = (state.debitCount === 0 ? "快轉至首次扣款日前一天（" : "快轉至扣款日前一天（") +
         dateStr(reminderDate()) + "）";
     }
     $("#doneTopUpBtn").hidden = !(state.submitted && state.debitCount < 24 &&
@@ -2305,7 +2305,7 @@
   function reminderDate(){
     if(!state.nextDate) return new Date();
     return new Date(state.nextDate.getFullYear(), state.nextDate.getMonth(),
-      state.nextDate.getDate() - 2);
+      state.nextDate.getDate() - 1);
   }
   function updateReminderUI(){
     var show = state.submitted && state.cycleStage === "reminded" && state.debitCount < 24;
@@ -2329,8 +2329,8 @@
     mark.innerHTML = short ? "!" :
       '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
     $("#reminderLead").textContent = short
-      ? "帳戶餘額不足，請於扣款日前存入足夠金額。"
-      : "將於 " + dateStr(state.nextDate) + " 自動扣款，請確認扣款帳戶餘額充足。";
+      ? "帳戶餘額不足，請於明天扣款前存入足夠金額。"
+      : "明天（" + dateStr(state.nextDate) + "）將自動扣款，請確認扣款帳戶餘額充足。";
     $("#reminderKv").innerHTML = kv([
       ["申購基金", esc(state.fund.name)],
       ["扣款金額", "NT$ " + fmt(state.amount), true],
@@ -2352,10 +2352,10 @@
     $("#reminderFfBtn").textContent =
       (state.debitCount === 0 ? "快轉至首次扣款日（" : "快轉至扣款日（") +
       dateStr(state.nextDate) + "）";
-    $("#reminderNotifBody").textContent = "「" + state.fund.name + "」將於 " +
-      dateStr(state.nextDate) + " 扣款 NT$ " + fmt(state.amount) + "，請確認帳戶餘額。";
+    $("#reminderNotifBody").textContent = "「" + state.fund.name + "」明天（" +
+      dateStr(state.nextDate) + "）扣款 NT$ " + fmt(state.amount) + "，請確認帳戶餘額。";
   }
-  /* 第一段：快轉至扣款日前兩天，跳大樹銀行扣款提醒；每月先提醒，當期任務重新重置 */
+  /* 第一段：快轉至扣款日前一天，跳大樹銀行扣款提醒；每月先提醒，當期任務重新重置 */
   function fastForwardToReminder(){
     if(!state.submitted || !state.fund || state.debitCount >= 24) return;
     if(state.cycleStage === "reminded"){ openReminder(); return; }
@@ -2377,7 +2377,7 @@
     renderReminder();
     renderDone();
     var st = $("#eventStatus");
-    st.textContent = dateStr(reminderDate()) + " · 扣款日前兩天";
+    st.textContent = dateStr(reminderDate()) + " · 扣款日前一天";
     st.classList.remove("err");
     st.classList.add("show");
     updateTasks();
@@ -2707,7 +2707,7 @@
     $("#smsBtn").hidden = true;
     $("#doneTopUpBtn").hidden = true;
     $("#reminderTopUpBtn").hidden = true;
-    var ff = $("#ffBtn"); ff.disabled = false; ff.textContent = "快轉至首次扣款日前兩天";
+    var ff = $("#ffBtn"); ff.disabled = false; ff.textContent = "快轉至首次扣款日前一天";
     var ta = $("#trustAgreeBtn"); ta.classList.remove("on"); ta.setAttribute("aria-pressed","false");
     $("#trustForm").hidden = false;
     $("#trustSuccess").hidden = true;
