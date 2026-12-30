@@ -8,18 +8,19 @@
 <title>大樹銀行</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
+  html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
     background:#f5f6f5;color:#1a1d1b;
-    height:100dvh;overflow:hidden;
+    height:100vh;height:100dvh;overflow:hidden;
   }
+  img,svg{max-width:100%}
   button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;min-height:36px}
   input{font:inherit}
 
   /* ---------- phone frame ---------- */
   .phone{
-    position:relative;flex:1 1 auto;min-width:0;height:100dvh;
+    position:relative;flex:1 1 auto;min-width:0;width:auto;height:100%;max-height:100dvh;
     background:#f5f6f5;overflow:hidden;
     display:flex;flex-direction:column;
   }
@@ -35,9 +36,9 @@
   .statusbar svg{display:block}
 
   /* ---------- screens ---------- */
-  .screen{flex:1 1 auto;display:none;flex-direction:column;min-height:0}
+  .screen{flex:1 1 0;display:none;flex-direction:column;min-height:0;min-width:0}
   .screen.active{display:flex}
-  .scroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 24px;scrollbar-width:none}
+  .scroll{flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 24px;scrollbar-width:none}
   .scroll::-webkit-scrollbar{display:none}
 
   .appbar{
@@ -54,9 +55,9 @@
   .avatar{width:40px;height:40px;border-radius:50%;background:#006b3f;color:#fff;
     display:grid;place-items:center;font-size:15px;font-weight:700;flex:0 0 auto}
   .home-head .hi{flex:1;min-width:0}
-  .home-head .hi b{display:block;font-size:16px}
+  .home-head .hi b{display:block;font-size:16px;overflow-wrap:anywhere}
   .home-head .hi span{font-size:12px;color:#7a807c}
-  .brand{font-size:15px;font-weight:800;letter-spacing:.14em;color:#006b3f}
+  .brand{font-size:15px;font-weight:800;letter-spacing:.14em;color:#006b3f;flex:0 0 auto}
 
   .balance{background:#006b3f;color:#fff;border-radius:20px;padding:18px}
   .balance .row{display:flex;align-items:center;justify-content:space-between}
@@ -112,7 +113,8 @@
   .lead{font-size:22px;font-weight:700;line-height:1.35;margin:10px 2px 6px}
   .desc{font-size:14px;color:#6d736f;line-height:1.6;margin:0 2px 20px}
   .cta{
-    flex:0 0 auto;padding:12px 20px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    flex:0 0 auto;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;
+    padding:12px 20px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:#f5f6f5;
   }
   .btn{
@@ -177,7 +179,7 @@
     padding:14px 16px;margin-bottom:9px;border:1.5px solid transparent}
   .fund.on{border-color:#00a651}
   .fund .top{display:flex;align-items:flex-start;gap:10px}
-  .fund h3{font-size:15px;margin:0;line-height:1.45;flex:1}
+  .fund h3{font-size:15px;margin:0;line-height:1.45;flex:1;min-width:0;overflow-wrap:anywhere}
   .rr{flex:0 0 auto;font-size:11px;font-weight:800;border-radius:6px;padding:3px 7px;background:#fdf0e2;color:#b96a00}
   .rr.low{background:#e6f2ec;color:#006b3f}
   .fund .meta{font-size:12.5px;color:#8a908c;line-height:1.65;margin-top:7px}
@@ -269,7 +271,7 @@
   .amount-input input.num-long{font-size:19px}
   .amount-input input.num-xlong{font-size:15px}
   .chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-  .chips button{flex:1;padding:10px 0;border-radius:10px;background:#fff;border:1px solid #dde2de;
+  .chips button{flex:1 1 0;min-width:0;padding:10px 4px;border-radius:10px;background:#fff;border:1px solid #dde2de;
     font-size:14px;min-height:42px;white-space:nowrap}
   .chips button.on{background:#006b3f;border-color:#006b3f;color:#fff;font-weight:600}
   .error{display:none;color:#d92d20;font-size:13px;margin:10px 2px 0;line-height:1.55;
@@ -283,7 +285,7 @@
   .kv{background:#fff;border-radius:16px;padding:6px 16px}
   .kv .row{display:flex;justify-content:space-between;gap:20px;padding:11px 0;font-size:14px}
   .kv .row + .row{border-top:1px solid #eef0ee}
-  .kv .k{color:#8a908c;flex:0 0 auto}
+  .kv .k{color:#8a908c;flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
   .kv .v{font-weight:600;text-align:right;line-height:1.5;flex:1 1 auto;min-width:0;
     overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
   .kv .v.num-long{font-size:12.5px}
@@ -335,9 +337,9 @@
   .progress-cap b{color:#006b3f}
 
   /* ---------- task list ---------- */
-  .stage{display:flex;width:100vw;height:100dvh}
+  .stage{display:flex;width:100%;max-width:100%;height:100vh;height:100dvh;overflow:hidden}
   .tasks{
-    flex:0 0 auto;width:264px;height:100dvh;background:#fff;
+    flex:0 1 auto;width:min(264px,38vw);min-width:0;height:100%;background:#fff;
     border-right:1px solid #e8ebe9;padding:22px 18px 16px;overflow-y:auto;
   }
   .tasks-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}
@@ -383,7 +385,7 @@
   .event-steps li{font-size:13.5px;padding:8px 10px}
 
   /* notification banner */
-  .notif{position:absolute;top:54px;left:12px;right:12px;z-index:80;display:none;width:calc(100% - 24px);
+  .notif{position:absolute;top:54px;left:12px;right:12px;z-index:80;display:none;
     text-align:left;background:rgba(28,32,30,.94);color:#fff;border-radius:18px;padding:13px 15px;
     box-shadow:0 12px 30px rgba(0,0,0,.3)}
   .notif.show{display:block}
@@ -401,8 +403,7 @@
     overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
   .event-status.show{display:block}
   .event-status.err{background:#fdecea;color:#b42318}
-  .gmail-notif{position:absolute;top:54px;left:12px;right:12px;z-index:85;display:none;
-    width:calc(100% - 24px);text-align:left;background:rgba(255,255,255,.97);color:#1a1d1b;
+  .gmail-notif{position:absolute;top:54px;left:12px;right:12px;z-index:85;display:none;text-align:left;background:rgba(255,255,255,.97);color:#1a1d1b;
     border-radius:18px;padding:13px 15px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
   .gmail-notif.show{display:block}
   .gmail-notif .g-head{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#8a908c;margin-bottom:4px}
@@ -424,7 +425,7 @@
   .sms-head .grow{flex:1;min-width:0}
   .sms-head b{display:block;font-size:15px}
   .sms-head span{font-size:12px;color:#8a908c}
-  .sms-scroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 10px;scrollbar-width:none}
+  .sms-scroll{flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 10px;scrollbar-width:none}
   .sms-scroll::-webkit-scrollbar{display:none}
   .sms-date{text-align:center;font-size:12px;color:#8e8e93;margin:2px 0 14px}
   .sms-bubble{background:#e9e9eb;border-radius:18px;border-bottom-left-radius:5px;
@@ -456,7 +457,7 @@
   .line-head .grow{flex:1;min-width:0}
   .line-head b{display:flex;align-items:center;gap:5px;font-size:16px}
   .line-head span{font-size:12px;color:#8a908c}
-  .line-scroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;
+  .line-scroll{flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;
     padding:16px 14px 10px;scrollbar-width:none}
   .line-scroll::-webkit-scrollbar{display:none}
   .msg{display:flex;gap:8px;margin-bottom:14px;align-items:flex-start}
@@ -472,7 +473,7 @@
   .msg .card-links{margin-top:12px;border-top:1px solid #eef0ee}
   .msg .card-links a{display:flex;align-items:center;justify-content:space-between;gap:10px;
     padding:11px 2px 2px;font-size:14px;font-weight:700;color:#06a94d;text-decoration:none}
-  .line-bottom{flex:0 0 auto;background:#f5f6f5;border-top:1px solid #e8ebe9;
+  .line-bottom{flex:0 0 auto;max-height:62dvh;overflow-y:auto;overscroll-behavior:contain;background:#f5f6f5;border-top:1px solid #e8ebe9;
     padding:10px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .quick-replies{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
   .quick-replies button{background:#fff;border:1px solid #d8ded9;border-radius:999px;
@@ -485,6 +486,10 @@
   .rich-menu button small{display:block;font-size:11px;font-weight:600;color:#00a651;margin-top:2px}
   .rich-menu .start{grid-column:span 3;background:#06c755;color:#fff;font-size:16px;min-height:52px}
   .rich-menu .start:active{background:#05a648}
+  .rich-menu .start[disabled]{background:#cfd6d1;color:#fff;cursor:default}
+  .drill-tag{display:inline-block;font-size:12px;font-weight:700;color:#8a4b00;background:#fdf0e2;
+    border-radius:999px;padding:4px 12px}
+  .event-note{font-size:12.5px;color:#8a908c;line-height:1.6;margin:0 2px 10px}
   .tisa-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
     background:#fff;border-radius:16px;padding:14px 16px;margin-top:14px;
     box-shadow:0 1px 3px rgba(20,30,24,.05);font-size:15px}
@@ -511,14 +516,33 @@
   }
   @media (max-width:680px){
     .statusbar{display:flex}
-    .stage{width:100%;height:100dvh}
-    .phone{width:100%;height:100dvh}
-    .tasks{position:fixed;left:0;top:0;bottom:0;z-index:95;width:100vw;
+    .stage{width:100%;height:100vh;height:100dvh}
+    .phone{width:100%;height:100%;max-height:100dvh}
+    .tasks{position:fixed;left:0;top:0;bottom:0;z-index:95;width:100%;max-width:100%;
       height:100dvh;border-right:0;overflow-y:auto;
       padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     body.tasks-collapsed .tasks{display:none}
     /* keep quick-reply chips clear of the fixed left-edge tasks toggle */
     .quick-replies{padding-left:40px}
+  }
+  @media (max-width:380px){
+    .scroll{padding-left:14px;padding-right:14px}
+    .cta{padding-left:14px;padding-right:14px}
+    .balance .acts button{font-size:13px}
+    .rich-menu button{font-size:12.5px;padding:10px 4px}
+    .quick-replies button{font-size:12.5px;padding:7px 10px}
+    .lead{font-size:20px}
+  }
+  @media (max-height:700px){
+    .statusbar{height:36px;padding-top:8px}
+    .line-head{padding-top:8px;padding-bottom:8px}
+    .line-bottom{padding-top:8px}
+    .quick-replies{margin-bottom:7px}
+    .quick-replies button{min-height:34px;padding-top:6px;padding-bottom:6px}
+    .rich-menu{gap:6px}
+    .rich-menu button{min-height:44px;padding-top:8px;padding-bottom:8px}
+    .rich-menu .start{min-height:46px}
+    .appbar{height:46px}
   }
 </style>
 </head>
@@ -548,7 +572,8 @@
     <li data-step="13"><span class="mark">14</span>查看對帳單</li>
   </ol>
   <div class="event-box" id="eventBox" hidden>
-    <h3>突發狀況</h3>
+    <h3>突發狀況 · 獨立情境演練</h3>
+    <p class="event-note">與原本申購進度分開演練，不改變扣款期數、餘額與庫存。</p>
     <button class="ev-btn" type="button" id="evFailBtn">收到扣款失敗通知</button>
     <button class="ev-btn" type="button" id="evMissingBtn">查不到第一筆申購結果</button>
     <ol class="event-steps" id="eventSteps"></ol>
@@ -774,7 +799,6 @@
           </div>
         </div>
       </div>
-      </div>
       <div data-pane="mine" hidden>
         <div class="card" id="mineCard">
           <div class="line"><span class="grow" id="mineText">尚未申購基金</span></div>
@@ -809,22 +833,12 @@
           <input id="preAmount" type="text" inputmode="numeric" aria-label="每月扣款金額">
         </div>
         <p class="error" id="preAmountError">每月扣款金額最低為 NT$1,000</p>
-        <p class="pre-sub">最低依級別：TISA 級別 NT$1,000、R 級別 NT$3,000，僅定期定額。每月依系統上限 NT$100,000，基金上限更低者照基金。</p>
+        <p class="pre-sub">最低依級別：TISA 級別 NT$1,000、R 級別 NT$3,000，僅定期定額。每月依系統上限 NT$100,000，基金上限更低者照基金。基金會在風險評估後再選。</p>
       </div>
 
-      <div class="pre-item" id="preItemFund">
-        <div class="pre-head"><span class="mark">2</span><h3>選擇基金</h3><span class="state">未完成</span></div>
-        <label class="pre-search">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-          <input id="preSearch" type="search" placeholder="搜尋基金名稱" aria-label="搜尋基金名稱">
-        </label>
-        <p class="count-line"><span>共 <b>100</b> 檔（TISA 67 · R 33）</span><span id="preCount">顯示 100 檔</span></p>
-        <div class="pre-fund-list" id="preFundList"></div>
-        <p class="pre-selected" id="preSelected"></p>
-      </div>
 
       <div class="pre-item" id="preItemChannel">
-        <div class="pre-head"><span class="mark">3</span><h3>查詢管道</h3><span class="state">未完成</span></div>
+        <div class="pre-head"><span class="mark">2</span><h3>查詢管道</h3><span class="state">未完成</span></div>
         <div class="channel">
           <div class="grow"><b>集保 TISA 帳戶查詢平台</b><span>TISA 基金查詢</span></div>
           <a href="https://tisa.tdcc.com.tw/home/bas101" target="_blank" rel="noopener">開啟</a>
@@ -992,7 +1006,7 @@
           <option value="">全部風險</option><option>RR2</option><option>RR3</option><option>RR4</option><option>RR5</option>
         </select>
       </div>
-      <p class="count-line"><span>共 <b>100</b> 檔（TISA 67 · R 33）· <span id="fundCount">顯示 100 檔</span></span><span>集保 TISA 帳戶查詢平台 · 2026/12/29</span></p>
+      <p class="count-line"><span><span id="fundScope">共 100 檔（TISA 67 · R 33）</span> · <span id="fundCount">顯示 100 檔</span></span><span>集保 TISA 帳戶查詢平台 · 2026/12/29</span></p>
       <div id="fundList"></div>
       <p class="empty" id="fundEmpty">查無符合的基金</p>
     </div>
@@ -1103,6 +1117,7 @@
       </div>
       <div class="kv" id="doneKv"></div>
       <div class="event-status" id="eventStatus"></div>
+      <button class="btn ghost" type="button" id="doneTopUpBtn" hidden style="margin-top:12px">模擬補款 NT$100,000</button>
       <h2 class="sect" style="margin:14px 2px 7px">扣款進度</h2>
       <div class="card" style="padding:14px 16px">
         <div class="progress-cap"><span>已扣款 <b id="debitCount">0</b> 期</span><span>共 24 期</span></div>
@@ -1204,6 +1219,7 @@
     </div>
     <div class="cta">
       <button class="btn" type="button" id="reminderFfBtn">快轉至扣款日</button>
+      <button class="btn ghost" type="button" id="reminderTopUpBtn" hidden>模擬補款 NT$100,000</button>
       <button class="btn ghost" type="button" id="reminderAccountBtn">查看帳戶</button>
     </div>
   </section>
@@ -1343,9 +1359,15 @@
                 cycleStage:"idle", reminderViewed:false, cycleDebited:false };
   function rrNum(rr){ return parseInt(String(rr).replace("RR",""),10) || 0; }
   function kycPass(){ return state.kycRR > 0 && !!state.fund && rrNum(state.fund.rr) <= state.kycRR; }
+  /* 開始前確認只確認金額與查詢管道；基金移到風險評估後再選 */
   function precheckDone(){
-    return !!state.fund && state.preAmount >= state.fund.min && state.preChannel &&
-      !amountLimitError(state.preAmount, state.fund, state.preAmountTooLong);
+    return state.preAmount >= 1000 && state.preChannel &&
+      !amountLimitError(state.preAmount, null, state.preAmountTooLong);
+  }
+  function eligibleFunds(){
+    return state.kycRR > 0
+      ? FUNDS.filter(function(f){ return rrNum(f.rr) <= state.kycRR; })
+      : FUNDS.slice();
   }
   var currentScreen = "line";
 
@@ -1442,8 +1464,13 @@
   /* navigation */
   function go(name){
     if(name !== "line" && !state.lineDone){
-      if(currentScreen === "line") botBubble("<p>" + lineGateText() + "</p>");
-      return;
+      if(typeof lineLeft === "function" && lineLeft() === 0){
+        state.lineDone = true;
+        updateTasks();
+      } else {
+        if(currentScreen === "line") botBubble("<p>" + lineGateText() + "</p>");
+        return;
+      }
     }
     if(name === "risk"){
       refreshRiskFundLine();
@@ -1524,9 +1551,23 @@
              ["公開資訊觀測站","https://mops.twse.com.tw/"]] }
   ];
   var lineAsked = {};
+  var lineStartBtn = null;
+  var lineReadyAnnounced = false;
+  function lineLeft(){
+    if(!LINE_TOPICS) return 1;
+    return LINE_TOPICS.filter(function(t){ return !lineAsked[t.id]; }).length;
+  }
   function lineGateText(){
-    var left = LINE_TOPICS.filter(function(t){ return !lineAsked[t.id]; }).length;
-    return "還有 " + left + " 項尚未查看，請先點選下方項目了解後，再開始申購。";
+    return "還有 " + lineLeft() + " 項尚未查看，請先點選下方項目了解後，再開始申購。";
+  }
+  /* 剩餘項數與開始按鈕同步：剩 0 項時按鈕一定可按 */
+  function updateLineGate(){
+    if(!lineStartBtn) return;
+    var left = lineLeft();
+    lineStartBtn.disabled = left > 0;
+    lineStartBtn.textContent = left > 0
+      ? "開始申購（還有 " + left + " 項未查看）"
+      : "開始申購";
   }
   function lineScrollBottom(){
     var el = $("#lineChat");
@@ -1567,9 +1608,15 @@
     botBubble("<h4>" + t.title + "</h4>" + t.body + links);
     lineAsked[t.id] = true;
     markLineMenus();
+    updateLineGate();
+    if(lineLeft() === 0 && !lineReadyAnnounced){
+      lineReadyAnnounced = true;
+      botBubble("<p>已查看全部 6 項，點下方「開始申購」即可繼續。</p>");
+    }
   }
   function renderLine(){
     lineAsked = {};
+    lineReadyAnnounced = false;
     $("#lineChat").innerHTML = "";
     var qr = $("#quickReplies"), rm = $("#richMenu");
     qr.innerHTML = ""; rm.innerHTML = "";
@@ -1587,10 +1634,11 @@
     /* 無銀行首頁直跳按鈕：走完 6 項點「開始申購」才進入 */
     var start = document.createElement("button");
     start.type = "button"; start.className = "start"; start.textContent = "開始申購";
+    lineStartBtn = start;
     start.addEventListener("click", function(){
-      var left = LINE_TOPICS.filter(function(t){ return !lineAsked[t.id]; }).length;
-      if(left > 0){
+      if(lineLeft() > 0){
         botBubble("<p>" + lineGateText() + "</p>");
+        updateLineGate();
         return;
       }
       state.lineDone = true;
@@ -1598,6 +1646,7 @@
       go("home");
     });
     rm.appendChild(start);
+    updateLineGate();
     botBubble("<p>您好，這裡是大樹銀行。</p><p>想了解 TISA，請點選下方項目；確認後點「開始申購」即可辦理。</p>");
   }
   renderLine();
@@ -1616,7 +1665,7 @@
   function refreshRiskFundLine(){
     $("#riskFundLine").textContent = state.fund
       ? "請依您的實際情況作答。所選基金風險等級為 " + state.fund.rr + "，評估結果須達 " + state.fund.rr + " 以上才能申購。"
-      : "請依您的實際情況作答。";
+      : "請依您的實際情況作答。評估完成後，再依結果選擇符合資格的基金。";
   }
   function renderRiskResult(){
     var pass = kycPass();
@@ -1628,7 +1677,9 @@
       ["基金風險等級", state.fund.rr],
       ["您的評估結果", state.kycType + " RR" + state.kycRR],
       ["申購資格", pass ? "符合" : "不符合", pass]
-    ]) : "";
+    ]) : (state.kycRR > 0 ? kv([
+      ["可申購基金", "RR" + state.kycRR + " 以下共 " + eligibleFunds().length + " 檔", true]
+    ]) : "");
     var msg = $("#riskBlockMsg");
     if(state.fund && !pass){
       msg.textContent = "您的風險屬性為" + state.kycType + "（RR" + state.kycRR + "），未達所選基金的 " +
@@ -1674,7 +1725,7 @@
       $("#riskForm").hidden = true;
       $("#riskResult").hidden = false;
       updateTasks();
-    } else if(kycPass()) {
+    } else if(!state.fund || kycPass()) {
       go("terms");
     } else {
       go("pick");
@@ -1696,7 +1747,6 @@
 
   /* fund list + precheck */
   var list = $("#fundList");
-  var preList = $("#preFundList");
   function feeText(f){ return f.fee ? f.fee + "／年" : "詳見詳細"; }
   function maxText(f){
     return (f && f.max) ? "NT$" + fmt(monthlyCap(f)) : "依系統上限 NT$100,000";
@@ -1715,14 +1765,8 @@
     $$(".fund", list).forEach(function(x){
       x.classList.toggle("on", FUNDS[+x.dataset.i] === f);
     });
-    $$(".pre-fund", preList).forEach(function(x){
-      x.classList.toggle("on", FUNDS[+x.dataset.i] === f);
-    });
     var over = state.kycRR > 0 && rrNum(f.rr) > state.kycRR;
     $("#pickBtn").disabled = over;
-    var sel = $("#preSelected");
-    sel.textContent = f.name;
-    sel.classList.add("show");
     $("#detailName").textContent = f.name;
     $("#detailSub").textContent = f.org + " · " + f.cls + " 級別 · " + f.type + " · 風險等級 " + f.rr;
     $("#detailKv").innerHTML = kv([
@@ -1763,10 +1807,19 @@
 
   function renderFunds(){
     var q = $("#fundSearch").value.trim();
-    var org = orgSel.value, cls = $("#filterCls").value, rr = $("#filterRr").value;
+    var org = orgSel.value, cls = $("#filterCls").value;
+    /* 風險評估後自動只顯示符合資格（RR 不高於評估結果）的基金 */
+    var rrSel = $("#filterRr");
+    if(state.kycRR > 0 && rrSel.value && rrNum(rrSel.value) > state.kycRR) rrSel.value = "";
+    var rr = rrSel.value;
+    var eligible = eligibleFunds();
+    $("#fundScope").textContent = state.kycRR > 0
+      ? "符合您的風險屬性（RR" + state.kycRR + " 以下）共 " + eligible.length + " 檔"
+      : "共 100 檔（TISA 67 · R 33）";
     list.innerHTML = "";
     var shown = 0;
     FUNDS.forEach(function(f,i){
+      if(state.kycRR > 0 && rrNum(f.rr) > state.kycRR) return;
       if(q && f.name.indexOf(q) === -1) return;
       if(org && f.org !== org) return;
       if(cls && f.cls !== cls) return;
@@ -1779,15 +1832,14 @@
         esc(f.name) + '</h3><span class="rr' + (f.rr === "RR2" || f.rr === "RR3" ? " low" : "") + '">' + f.rr + '</span></span>' +
         '<div class="meta">' + esc(f.org) + ' · ' + f.type + ' · 風險等級 <b>' + f.rr + '</b> · 經理費 <b>' + feeText(f) + '</b><br>' +
         '最低 <b>NT$' + fmt(f.min) + '</b> · 每月上限 <b>' + maxText(f) + '</b> · 僅定期定額' +
-        (state.kycRR > 0 && rrNum(f.rr) > state.kycRR
-          ? '<span class="over">風險等級高於您的評估結果 RR' + state.kycRR + '，無法申購</span>' : "") +
         '</div>';
       b.addEventListener("click", function(){ setFund(f); go("fundDetail"); });
       list.appendChild(b);
     });
     $("#fundCount").textContent = "顯示 " + shown + " 檔";
     $("#fundEmpty").style.display = shown ? "none" : "block";
-    if(state.fund) $("#pickBtn").disabled = state.kycRR > 0 && rrNum(state.fund.rr) > state.kycRR;
+    $("#pickBtn").disabled = !state.fund ||
+      (state.kycRR > 0 && rrNum(state.fund.rr) > state.kycRR);
   }
   ["fundSearch"].forEach(function(id){
     $("#" + id).addEventListener("input", renderFunds);
@@ -1797,25 +1849,6 @@
   });
   renderFunds();
 
-  function renderPreFunds(){
-    var q = $("#preSearch").value.trim();
-    preList.innerHTML = "";
-    var shown = 0;
-    FUNDS.forEach(function(f,i){
-      if(q && f.name.indexOf(q) === -1) return;
-      shown++;
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "pre-fund" + (state.fund === f ? " on" : ""); b.dataset.i = i;
-      b.innerHTML = esc(f.name) + "<span>" + esc(f.org) + " · " + f.cls + " 級別 · " + f.type +
-        " · " + f.rr + " · 最低 NT$" + fmt(f.min) + " · 每月上限 " + maxText(f) + "</span>";
-      b.addEventListener("click", function(){ setFund(f); });
-      preList.appendChild(b);
-    });
-    $("#preCount").textContent = "顯示 " + shown + " 檔";
-    if(!shown) preList.innerHTML = '<p class="empty" style="display:block;padding:20px 0">查無符合的基金</p>';
-  }
-  $("#preSearch").addEventListener("input", renderPreFunds);
-  renderPreFunds();
 
   function markPreItem(id, done){
     var el = $(id);
@@ -1823,36 +1856,23 @@
     el.querySelector(".mark").textContent = done ? "✓" : el.querySelector(".mark").dataset.n;
     el.querySelector(".state").textContent = done ? "已完成" : "未完成";
   }
-  ["#preItemAmount","#preItemFund","#preItemChannel"].forEach(function(id, i){
+  ["#preItemAmount","#preItemChannel"].forEach(function(id, i){
     $(id).querySelector(".mark").dataset.n = String(i + 1);
   });
   function updatePrecheck(){
-    var minAmt = state.fund ? state.fund.min : 1000;
     var err = "";
     if(state.preAmountTooLong){
-      err = amountLimitError(state.preAmount, state.fund, true);
-    } else if(preAmountEl.value.trim() !== "" && state.preAmount < minAmt){
-      err = state.fund
-        ? "所選為 " + state.fund.cls + " 級別，每月扣款金額最低為 NT$" + fmt(minAmt)
-        : "每月扣款金額最低依級別：TISA 級別 NT$1,000、R 級別 NT$3,000";
+      err = amountLimitError(state.preAmount, null, true);
+    } else if(preAmountEl.value.trim() !== "" && state.preAmount < 1000){
+      err = "每月扣款金額最低依級別：TISA 級別 NT$1,000、R 級別 NT$3,000";
     } else {
-      err = amountLimitError(state.preAmount, state.fund, false);
+      err = amountLimitError(state.preAmount, null, false);
     }
     $("#preAmountBox").classList.toggle("err", !!err);
     var errEl = $("#preAmountError");
     errEl.textContent = err;
     errEl.classList.toggle("show", !!err);
-    var sel = $("#preSelected");
-    if(state.fund){
-      var underMin = preAmountEl.value.trim() !== "" && state.preAmount < state.fund.min;
-      sel.textContent = state.fund.name + (underMin
-        ? "（" + state.fund.cls + " 級別最低 NT$" + fmt(state.fund.min) +
-          "，目前金額 NT$" + fmt(state.preAmount) + " 不足，請修改每月扣款金額）"
-        : "");
-      sel.style.color = underMin ? "#d92d20" : "";
-    }
-    markPreItem("#preItemAmount", state.preAmount >= minAmt && !err);
-    markPreItem("#preItemFund", !!state.fund);
+    markPreItem("#preItemAmount", state.preAmount >= 1000 && !err);
     markPreItem("#preItemChannel", state.preChannel);
     $("#preBtn").disabled = !precheckDone();
     updateTasks();
@@ -2098,9 +2118,26 @@
       ff.textContent = (state.debitCount === 0 ? "快轉至首次扣款日前兩天（" : "快轉至扣款日前兩天（") +
         dateStr(reminderDate()) + "）";
     }
+    $("#doneTopUpBtn").hidden = !(state.submitted && state.debitCount < 24 &&
+      state.balance < state.amount);
     updateReminderUI();
     renderHoldings();
   }
+  /* 餘額不足時提供模擬補款，避免卡在扣款失敗無法繼續 */
+  function simulateTopUp(){
+    state.balance += 100000;
+    state.balanceShown = true;
+    updateBalanceUI();
+    if(currentScreen === "reminder") renderReminder();
+    renderDone();
+    var st = $("#eventStatus");
+    st.textContent = "已模擬補款 NT$100,000，帳戶餘額 NT$ " + fmt(state.balance) + "。";
+    st.classList.remove("err");
+    st.classList.add("show");
+    updateTasks();
+  }
+  $("#doneTopUpBtn").addEventListener("click", simulateTopUp);
+  $("#reminderTopUpBtn").addEventListener("click", simulateTopUp);
 
   /* confirm -> done */
   $("#confirmBtn").addEventListener("click", function(){
@@ -2280,10 +2317,11 @@
       ["扣款帳戶", "台幣存款 ****1234"],
       ["帳戶餘額", "NT$ " + fmt(state.balance), short ? "red" : true]
     ]);
+    $("#reminderTopUpBtn").hidden = !short;
     var warn = $("#reminderWarn");
     if(short){
       warn.textContent = "餘額不足，還差 NT$ " + fmt(state.amount - state.balance) +
-        "，請於 " + dateStr(state.nextDate) + " 前存入。";
+        "，請於 " + dateStr(state.nextDate) + " 前存入，或點下方「模擬補款」補足。";
       warn.classList.add("show");
     } else {
       warn.textContent = "";
@@ -2300,6 +2338,8 @@
     if(!state.submitted || !state.fund || state.debitCount >= 24) return;
     if(state.cycleStage === "reminded"){ openReminder(); return; }
     advanceSimTo(reminderDate());
+    notifTimers.forEach(clearTimeout);
+    notifTimers = [];
     state.cycleStage = "reminded";
     state.reminderViewed = false;
     state.cycleDebited = false;
@@ -2338,7 +2378,7 @@
     var st = $("#eventStatus");
     if(state.balance < state.amount){
       renderDone();
-      st.textContent = "扣款帳戶餘額不足，本期扣款未成功。";
+      st.textContent = "扣款帳戶餘額不足，本期扣款未成功。點下方「模擬補款」補足後，再快轉至扣款日。";
       st.classList.add("err");
       st.classList.add("show");
       updateTasks();
@@ -2394,7 +2434,8 @@
     updateTasks();
     go("done");
     later(function(){
-      if(state.submitted) $("#smsNotif").classList.add("show");
+      if(state.submitted && state.statementReady && state.cycleStage !== "reminded")
+        $("#smsNotif").classList.add("show");
     }, 600);
   }
   $("#ffBtn").addEventListener("click", fastForward);
@@ -2440,14 +2481,14 @@
   /* ---------- 突發狀況 ---------- */
   var EVENTS = {
     fail: {
-      title: "扣款失敗通知",
+      title: "扣款失敗通知（情境演練）",
       steps: ["查看扣款失敗通知", "確認扣款帳戶", "重新約定扣款帳戶", "確認補扣安排"],
-      doneText: "扣款失敗已處理：扣款帳戶已重新約定，將於次一營業日補扣。"
+      doneText: "【獨立情境演練】扣款失敗已處理：扣款帳戶已重新約定，將於次一營業日補扣。原本申購進度不受影響。"
     },
     missing: {
-      title: "申購結果查詢",
+      title: "申購結果查詢（情境演練）",
       steps: ["查看我的基金", "查看申購契約", "確認首次扣款日", "確認申購結果顯示時間"],
-      doneText: "已確認：申購契約有效，第一筆結果將於首次扣款成功後顯示。"
+      doneText: "【獨立情境演練】已確認：申購契約有效，第一筆結果將於首次扣款成功後顯示。原本申購進度不受影響。"
     }
   };
   var evState = { active:null, step:0, handled:{fail:false, missing:false} };
@@ -2468,6 +2509,7 @@
   function eventScreen(head, sub, rows, btnText){
     $("#eventTitle").textContent = EVENTS[evState.active].title;
     $("#eventBody").innerHTML =
+      '<p style="text-align:center;margin:10px 0 0"><span class="drill-tag">獨立情境演練 · 不影響原本申購進度</span></p>' +
       '<div class="warn-head"><div class="mark2">!</div><h2>' + head + "</h2><p>" + sub + "</p></div>" +
       '<div class="kv">' + kv(rows) + "</div>";
     $("#eventBtn").textContent = btnText;
@@ -2504,7 +2546,7 @@
     if(evState.handled.fail || !state.submitted) return;
     evState.active = "fail"; evState.step = 0;
     renderEventSteps();
-    $("#notifBody").textContent = "您的 TISA 定期定額 NT$ " + fmt(state.amount) +
+    $("#notifBody").textContent = "【情境演練】您的 TISA 定期定額 NT$ " + fmt(state.amount) +
       " 扣款未成功，請點此查看。";
     if(window.innerWidth <= 680) setTasksCollapsed(true);
     $("#gmailNotif").classList.remove("show");
@@ -2529,8 +2571,8 @@
     if(evState.handled.missing || !state.submitted) return;
     evState.active = "missing"; evState.step = 1;
     renderEventSteps();
-    $("#mineText").innerHTML = "尚無申購結果" +
-      '<span class="sub">查無第一筆申購紀錄</span>';
+    $("#mineText").innerHTML = "尚無申購結果（情境演練）" +
+      '<span class="sub">演練情境：查無第一筆申購紀錄；原本申購進度不受影響</span>';
     $("#mineContractBtn").hidden = false;
     if(window.innerWidth <= 680) setTasksCollapsed(true);
     $("#reminderNotif").classList.remove("show");
@@ -2641,6 +2683,8 @@
     $("#reminderBtn").hidden = true;
     $("#statementBtn").hidden = true;
     $("#smsBtn").hidden = true;
+    $("#doneTopUpBtn").hidden = true;
+    $("#reminderTopUpBtn").hidden = true;
     var ff = $("#ffBtn"); ff.disabled = false; ff.textContent = "快轉至首次扣款日前兩天";
     var ta = $("#trustAgreeBtn"); ta.classList.remove("on"); ta.setAttribute("aria-pressed","false");
     $("#trustForm").hidden = false;
@@ -2659,14 +2703,11 @@
     preAmountEl.classList.remove("num-long", "num-xlong");
     $("#preAmountBox").classList.remove("err");
     $("#preAmountError").classList.remove("show");
-    $("#preSearch").value = "";
-    $("#preSelected").classList.remove("show");
-    $("#preSelected").textContent = "";
     var pc = $("#preChannelBtn");
     pc.classList.remove("on"); pc.setAttribute("aria-pressed", "false");
     $("#fundSearch").value = "";
     orgSel.value = ""; $("#filterCls").value = ""; $("#filterRr").value = "";
-    renderFunds(); renderPreFunds(); updatePrecheck();
+    renderFunds(); updatePrecheck();
     evState.active = null; evState.step = 0;
     evState.handled = {fail:false, missing:false};
     $("#eventBox").hidden = true;
