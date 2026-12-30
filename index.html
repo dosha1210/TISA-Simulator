@@ -449,6 +449,13 @@
   .rich-menu .start{grid-column:span 3;background:#06c755;color:#fff;font-size:16px;min-height:52px}
   .rich-menu .start:active{background:#05a648}
   .rich-menu .start[disabled]{background:#cfd6d1;color:#fff;cursor:default}
+  .chat-input{display:flex;gap:8px;margin-top:10px}
+  .chat-input input{flex:1;min-width:0;height:44px;border:1px solid #d8ded9;border-radius:999px;
+    background:#fff;padding:0 16px;font-size:15px;color:#1a1d1b;outline:0}
+  .chat-input input:focus{border-color:#06c755}
+  .chat-input button{flex:0 0 auto;height:44px;padding:0 18px;border-radius:999px;
+    background:#06c755;color:#fff;font-size:15px;font-weight:700}
+  .chat-input button:active{background:#05a648}
   .drill-tag{display:inline-block;font-size:12px;font-weight:700;color:#8a4b00;background:#fdf0e2;
     border-radius:999px;padding:4px 12px}
   .event-note{font-size:12.5px;color:#8a908c;line-height:1.6;margin:0 2px 10px}
@@ -607,6 +614,10 @@
     <div class="line-bottom">
       <div class="quick-replies" id="quickReplies"></div>
       <div class="rich-menu" id="richMenu"></div>
+      <form class="chat-input" id="chatForm">
+        <input id="chatInput" type="text" placeholder="輸入訊息" aria-label="輸入訊息" autocomplete="off" enterkeyhint="send">
+        <button type="submit">送出</button>
+      </form>
     </div>
   </section>
 
@@ -1546,6 +1557,17 @@
     botBubble("<p>您好，這裡是大樹銀行。</p><p>想了解 TISA，請點選下方項目；確認後點「開始申購」即可辦理。</p>");
   }
   renderLine();
+  /* 自由輸入：不做關鍵字判讀、不計入已查看，一律官腔自動回覆 */
+  $("#chatForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var input = $("#chatInput");
+    var text = input.value.trim();
+    if(!text) return;
+    meBubble(text);
+    input.value = "";
+    botBubble("<p>🌳 感謝您的來訊。<br>您所詢問之事項，建議由專人為您確認。<br>📞 請洽真人客服：08-7654-3210<br>🕘 服務時間：週一至週五 09:00–17:30<br>🙏 造成不便，敬請見諒。</p>");
+    input.focus();
+  });
 
   /* risk */
   $$(".q").forEach(function(q){
