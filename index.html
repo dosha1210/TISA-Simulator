@@ -435,7 +435,7 @@
   .msg .card-links{margin-top:12px;border-top:1px solid #eef0ee}
   .msg .card-links a{display:flex;align-items:center;justify-content:space-between;gap:10px;
     padding:11px 2px 2px;font-size:14px;font-weight:700;color:#06a94d;text-decoration:none}
-  /* 底部固定區：選單可縮小捲動，輸入框與聊天室按鈕永遠在可視區內，不隨選單捲動 */
+  /* 底部固定區：選單可縮小捲動，輸入框永遠在可視區內，不隨選單捲動 */
   .line-bottom{flex:0 1 auto;min-height:0;max-height:62dvh;overflow:hidden;background:#f5f6f5;border-top:1px solid #e8ebe9;
     display:flex;flex-direction:column;
     padding:10px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -456,15 +456,10 @@
   .rich-menu .start:active{background:#05a648}
   .rich-menu .start[disabled]{background:#eef0ee;color:#8a908c;cursor:default;box-shadow:none}
   .rich-menu .start[disabled] small{color:#8a908c}
-  /* 底部大按鈕：聊天室，點開／收起輸入框 */
-  .line-chatbar{flex:0 0 auto;margin-top:8px}
-  .chat-toggle{width:100%;background:#06c755;color:#fff;font-size:16px;font-weight:700;
-    line-height:1.4;min-height:52px;border-radius:14px;padding:10px 6px;
-    box-shadow:0 1px 3px rgba(20,30,24,.06)}
-  .chat-toggle:active{background:#05a648}
+  /* 底部直接顯示輸入框與送出，不用點開 */
   .chat-input{flex:0 0 auto;display:flex;gap:8px;margin-top:10px}
   .chat-input input{flex:1;min-width:0;height:44px;border:1px solid #d8ded9;border-radius:999px;
-    background:#fff;padding:0 16px;font-size:15px;color:#1a1d1b;outline:0}
+    background:#fff;padding:0 16px;font-size:16px;color:#1a1d1b;outline:0}
   .chat-input input:focus{border-color:#06c755}
   .chat-input button{flex:0 0 auto;height:44px;padding:0 18px;border-radius:999px;
     background:#06c755;color:#fff;font-size:15px;font-weight:700}
@@ -537,7 +532,6 @@
     .quick-replies button{min-height:34px;padding-top:6px;padding-bottom:6px}
     .rich-menu{gap:6px}
     .rich-menu button{min-height:44px;padding-top:8px;padding-bottom:8px}
-    .chat-toggle{min-height:46px}
     .appbar{height:46px}
   }
 </style>
@@ -629,13 +623,10 @@
         <div class="quick-replies" id="quickReplies"></div>
         <div class="rich-menu" id="richMenu"></div>
       </div>
-      <form class="chat-input" id="chatForm" hidden>
+      <form class="chat-input" id="chatForm">
         <input id="chatInput" type="text" placeholder="輸入訊息" aria-label="輸入訊息" autocomplete="off" enterkeyhint="send">
         <button type="submit">送出</button>
       </form>
-      <div class="line-chatbar">
-        <button class="chat-toggle" type="button" id="chatToggle" aria-expanded="false" aria-controls="chatForm">聊天室</button>
-      </div>
     </div>
   </section>
 
@@ -1545,9 +1536,6 @@
     $("#lineChat").innerHTML = "";
     var qr = $("#quickReplies"), rm = $("#richMenu");
     qr.innerHTML = ""; rm.innerHTML = "";
-    /* 輸入框預設收起，點底部「聊天室」大按鈕才展開 */
-    $("#chatForm").hidden = true;
-    $("#chatToggle").setAttribute("aria-expanded", "false");
     /* 開始申購佔圖文選單原「費用」格：走完 6 項才可按，未看完停用並顯示剩餘 */
     var start = document.createElement("button");
     start.type = "button"; start.className = "start"; start.textContent = "開始申購";
@@ -1582,16 +1570,6 @@
     botBubble("<p>您好，這裡是大樹銀行。</p><p>想了解 TISA，請點選下方項目；確認後點「開始申購」即可辦理。</p>");
   }
   renderLine();
-  /* 底部「聊天室」大按鈕：點開／收起輸入框，展開時聚焦輸入 */
-  $("#chatToggle").addEventListener("click", function(){
-    var form = $("#chatForm");
-    form.hidden = !form.hidden;
-    this.setAttribute("aria-expanded", form.hidden ? "false" : "true");
-    if(!form.hidden){
-      lineScrollBottom();
-      $("#chatInput").focus();
-    }
-  });
   /* 自由輸入：不做關鍵字判讀、不計入已查看，一律官腔自動回覆 */
   $("#chatForm").addEventListener("submit", function(e){
     e.preventDefault();
