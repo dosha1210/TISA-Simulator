@@ -1,0 +1,2708 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>大樹銀行</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    background:#f5f6f5;color:#1a1d1b;
+    height:100dvh;overflow:hidden;
+  }
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;min-height:36px}
+  input{font:inherit}
+
+  /* ---------- phone frame ---------- */
+  .phone{
+    position:relative;flex:1 1 auto;min-width:0;height:100dvh;
+    background:#f5f6f5;overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+
+
+  /* ---------- status bar ---------- */
+  .statusbar{
+    flex:0 0 auto;height:48px;padding:14px 26px 0;
+    display:none;align-items:center;justify-content:space-between;
+    font-size:14px;font-weight:600;background:transparent;z-index:5;
+  }
+  .statusbar .icons{display:flex;align-items:center;gap:6px}
+  .statusbar svg{display:block}
+
+  /* ---------- screens ---------- */
+  .screen{flex:1 1 auto;display:none;flex-direction:column;min-height:0}
+  .screen.active{display:flex}
+  .scroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 24px;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{display:none}
+
+  .appbar{
+    flex:0 0 auto;height:52px;padding:0 12px;
+    display:flex;align-items:center;gap:4px;
+  }
+  .appbar h1{font-size:17px;font-weight:700;margin:0;flex:1;text-align:center}
+  .appbar .side{width:40px;display:flex;justify-content:center}
+  .iconbtn{width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+  .iconbtn:active{background:#e7eae8}
+
+  /* ---------- home ---------- */
+  .home-head{display:flex;align-items:center;gap:10px;padding:4px 2px 14px}
+  .avatar{width:40px;height:40px;border-radius:50%;background:#006b3f;color:#fff;
+    display:grid;place-items:center;font-size:15px;font-weight:700;flex:0 0 auto}
+  .home-head .hi{flex:1;min-width:0}
+  .home-head .hi b{display:block;font-size:16px}
+  .home-head .hi span{font-size:12px;color:#7a807c}
+  .brand{font-size:15px;font-weight:800;letter-spacing:.14em;color:#006b3f}
+
+  .balance{background:#006b3f;color:#fff;border-radius:20px;padding:18px}
+  .balance .row{display:flex;align-items:center;justify-content:space-between}
+  .balance .label{font-size:13px;color:#bfe3d2}
+  .balance .acct{font-size:13px;color:#bfe3d2;letter-spacing:.06em}
+  .balance .amount{display:flex;align-items:center;gap:10px;margin:8px 0 14px;min-width:0}
+  .balance .amount b{font-size:30px;font-weight:700;letter-spacing:.01em;min-width:0;
+    overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .balance .amount b.num-long{font-size:22px}
+  .balance .amount b.num-xlong{font-size:16px}
+  .balance .amount small{font-size:14px;font-weight:600;color:#bfe3d2}
+  .eye{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:#fff}
+  .eye:active{background:rgba(255,255,255,.16)}
+  .balance .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .balance .acts button{
+    background:rgba(255,255,255,.14);color:#fff;border-radius:12px;
+    padding:10px 0;font-size:14px;font-weight:600;min-height:42px}
+  .balance .acts button:active{background:rgba(255,255,255,.26)}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 4px;margin:16px 0 2px}
+  .grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;font-size:13px}
+  .grid .ic{width:46px;height:46px;border-radius:16px;background:#fff;display:grid;place-items:center;color:#006b3f;
+    box-shadow:0 1px 3px rgba(20,30,24,.05)}
+  .grid button:active .ic{background:#e6f2ec}
+
+  .sect{font-size:15px;font-weight:700;margin:16px 2px 8px}
+  .card{background:#fff;border-radius:16px;overflow:hidden}
+  .line{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 16px;font-size:15px}
+  .line + .line{border-top:1px solid #eef0ee}
+  .line .grow{flex:1;min-width:0}
+  .line .sub{display:block;font-size:12px;color:#8a908c;margin-top:2px;overflow-wrap:anywhere}
+  .line .val{font-size:15px;font-weight:600;min-width:0;text-align:right;
+    overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .line .val.num-long{font-size:12.5px}
+  .line .val.num-xlong{font-size:11px}
+  .line .chev{color:#c3c8c4;flex:0 0 auto}
+  button.line:active{background:#f2f5f3}
+  .dot{width:38px;height:38px;border-radius:12px;background:#e6f2ec;color:#006b3f;
+    display:grid;place-items:center;flex:0 0 auto}
+
+  .fineprint{text-align:center;font-size:11px;color:#a8adaa;margin:16px 0 2px}
+
+  .tabbar{
+    flex:0 0 auto;background:#fff;border-top:1px solid #e8ebe9;
+    display:grid;grid-template-columns:repeat(4,1fr);
+    padding:6px 8px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:11px;color:#8a908c;padding:5px 0;min-height:48px}
+  .tabbar button.on{color:#006b3f;font-weight:700}
+
+  /* ---------- generic flow ---------- */
+  .lead{font-size:22px;font-weight:700;line-height:1.35;margin:10px 2px 6px}
+  .desc{font-size:14px;color:#6d736f;line-height:1.6;margin:0 2px 20px}
+  .cta{
+    flex:0 0 auto;padding:12px 20px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:#f5f6f5;
+  }
+  .btn{
+    width:100%;height:52px;border-radius:14px;background:#00a651;color:#fff;
+    font-size:16px;font-weight:700;display:grid;place-items:center}
+  .btn:active{background:#008f46}
+  .btn[disabled]{background:#cfd6d1;color:#fff;cursor:default}
+  .btn.ghost{background:#fff;color:#006b3f;border:1px solid #d8ded9;margin-top:10px}
+  .btn.ghost:active{background:#eef4f0}
+
+  .tabs{display:flex;background:#e9ecea;border-radius:12px;padding:3px;margin:4px 0 18px}
+  .tabs button{flex:1;height:38px;border-radius:9px;font-size:14px;color:#6d736f;font-weight:600}
+  .tabs button.on{background:#fff;color:#1a1d1b;box-shadow:0 1px 3px rgba(20,30,24,.1)}
+
+  .tisa-card{background:#fff;border-radius:18px;padding:20px}
+  .tisa-card .tag{display:inline-block;background:#e6f2ec;color:#006b3f;font-size:12px;
+    font-weight:700;border-radius:6px;padding:3px 8px;margin-bottom:12px}
+  .tisa-card h2{font-size:19px;margin:0 0 6px}
+  .tisa-card p{font-size:14px;color:#6d736f;line-height:1.65;margin:0 0 16px}
+  .tisa-card .facts{display:flex;gap:0;border-top:1px solid #eef0ee;padding-top:14px}
+  .tisa-card .facts div{flex:1}
+  .tisa-card .facts b{display:block;font-size:15px;color:#006b3f}
+  .tisa-card .facts span{font-size:12px;color:#8a908c}
+
+
+  /* risk */
+  .q{margin-bottom:24px}
+  .q h3{font-size:15px;margin:0 2px 10px}
+  .q h3 span{color:#00a651;margin-right:6px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts button{
+    padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #dde2de;
+    font-size:14px;min-height:42px}
+  .opts button.on{background:#006b3f;border-color:#006b3f;color:#fff;font-weight:600}
+  .result{background:#fff;border-radius:18px;padding:22px 20px;text-align:center}
+  .result .cap{font-size:13px;color:#8a908c}
+  .result .type{font-size:30px;font-weight:800;color:#006b3f;margin:8px 0 6px}
+  .result p{font-size:14px;color:#6d736f;line-height:1.65;margin:0}
+  .result .rec{border-top:1px solid #eef0ee;margin-top:14px;padding-top:12px}
+  .result .rec span{display:block;font-size:13px;color:#8a908c;margin-bottom:5px}
+  .result .rec b{font-size:26px;font-weight:800;color:#1a1d1b;overflow-wrap:anywhere;
+    font-variant-numeric:tabular-nums}
+
+  /* terms */
+  .terms{background:#fff;border-radius:16px;padding:18px 18px 8px}
+  .terms li{font-size:14px;line-height:1.7;color:#333836;margin-bottom:10px}
+  .terms ul{margin:0;padding-left:18px}
+  .agree{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    padding:16px 2px 4px;font-size:14px;min-height:52px}
+  .agree .box{width:24px;height:24px;border-radius:7px;border:1.5px solid #c3c8c4;
+    display:grid;place-items:center;color:#fff;flex:0 0 auto;background:#fff}
+  .agree.on .box{background:#00a651;border-color:#00a651}
+  .agree .box svg{opacity:0}
+  .agree.on .box svg{opacity:1}
+
+  /* funds */
+  .search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;
+    padding:0 14px;height:46px;color:#8a908c;margin-bottom:14px}
+  .search input{flex:1;border:0;outline:0;font-size:15px;background:none;color:#1a1d1b;min-width:0}
+  .fund{
+    display:block;width:100%;text-align:left;background:#fff;border-radius:16px;
+    padding:14px 16px;margin-bottom:9px;border:1.5px solid transparent}
+  .fund.on{border-color:#00a651}
+  .fund .top{display:flex;align-items:flex-start;gap:10px}
+  .fund h3{font-size:15px;margin:0;line-height:1.45;flex:1}
+  .rr{flex:0 0 auto;font-size:11px;font-weight:800;border-radius:6px;padding:3px 7px;background:#fdf0e2;color:#b96a00}
+  .rr.low{background:#e6f2ec;color:#006b3f}
+  .fund .meta{font-size:12.5px;color:#8a908c;line-height:1.65;margin-top:7px}
+  .fund .meta b{color:#4a504c;font-weight:600}
+  .fund .sim{font-size:11px;color:#b6bbb7;margin-top:4px}
+  .empty{text-align:center;color:#8a908c;font-size:14px;padding:36px 0;display:none}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .filters select{
+    flex:1 1 100px;min-width:0;height:42px;border:1px solid #dde2de;border-radius:10px;
+    background:#fff;padding:0 8px;font-size:14px;color:#1a1d1b}
+  .count-line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    font-size:12.5px;color:#8a908c;margin:0 2px 12px}
+  .count-line b{color:#4a504c}
+  .fund .cls{display:inline-block;background:#e6f2ec;color:#006b3f;font-size:11px;
+    font-weight:700;border-radius:5px;padding:2px 6px;margin-right:6px;vertical-align:1px}
+  .fund .cls.r{background:#eef0ee;color:#4a504c}
+  .detail-links{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .detail-links a{
+    flex:1 1 160px;display:flex;align-items:center;justify-content:center;gap:6px;
+    background:#fff;border:1px solid #d8ded9;border-radius:12px;padding:12px 10px;
+    font-size:14px;font-weight:600;color:#006b3f;text-decoration:none;text-align:center}
+  .detail-links a:active{background:#eef4f0}
+  .warn-line{font-size:12.5px;color:#b96a00;line-height:1.6;margin:10px 2px 0}
+
+  /* precheck */
+  .pre-item{background:#fff;border-radius:18px;padding:18px;margin-bottom:12px}
+  .pre-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .pre-head .mark{
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;
+    border:1.5px solid #ccd3ce;background:#fff;color:#8a908c;
+    display:grid;place-items:center;font-size:13px;font-weight:700}
+  .pre-item.done .pre-head .mark{background:#00a651;border-color:#00a651;color:#fff}
+  .pre-head h3{font-size:16px;margin:0;flex:1}
+  .pre-head .state{font-size:12.5px;color:#a8adaa}
+  .pre-item.done .pre-head .state{color:#00a651;font-weight:700}
+  .pre-amount{background:#f5f6f5;border-radius:14px;padding:6px 16px;display:flex;
+    align-items:center;gap:8px;border:1.5px solid transparent}
+  .pre-amount.err{border-color:#d92d20}
+  .pre-amount .cur{font-size:15px;color:#6d736f;font-weight:600}
+  .pre-amount input{flex:1;border:0;outline:0;font-size:24px;font-weight:700;
+    padding:12px 0;min-width:0;background:none;font-variant-numeric:tabular-nums}
+  .pre-amount input.num-long{font-size:19px}
+  .pre-amount input.num-xlong{font-size:15px}
+  .pre-sub{font-size:12.5px;color:#8a908c;margin:10px 2px 0;line-height:1.6}
+  .pre-search{display:flex;align-items:center;gap:8px;background:#f5f6f5;border-radius:12px;
+    padding:0 14px;height:46px;color:#8a908c;margin-bottom:10px}
+  .pre-search input{flex:1;border:0;outline:0;font-size:15px;background:none;color:#1a1d1b;min-width:0}
+  .pre-fund-list{max-height:264px;overflow-y:auto;overscroll-behavior:contain;
+    border:1px solid #eef0ee;border-radius:14px}
+  .pre-fund{display:block;width:100%;text-align:left;padding:11px 14px;font-size:14px;line-height:1.5}
+  .pre-fund + .pre-fund{border-top:1px solid #f2f4f2}
+  .pre-fund span{display:block;font-size:12px;color:#8a908c;margin-top:2px}
+  .pre-fund.on{background:#e6f2ec;font-weight:600}
+  .pre-selected{font-size:14px;font-weight:600;line-height:1.55;margin:12px 2px 0;display:none}
+  .pre-selected.show{display:block}
+  .channel{display:flex;align-items:center;gap:12px;padding:12px 2px}
+  .channel + .channel{border-top:1px solid #eef0ee}
+  .channel .grow{flex:1;min-width:0}
+  .channel b{display:block;font-size:15px}
+  .channel span{font-size:12.5px;color:#8a908c}
+  .channel a{flex:0 0 auto;font-size:14px;font-weight:700;color:#006b3f;text-decoration:none;
+    border:1px solid #d8ded9;border-radius:10px;padding:9px 14px;background:#fff}
+  .channel a:active{background:#eef4f0}
+  .compare-line{font-size:12.5px;color:#8a908c;margin:12px 2px 0;line-height:1.6;
+    overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .compare-line b{color:#4a504c}
+
+  /* setup */
+  .field-label{font-size:13px;color:#6d736f;margin:20px 2px 8px;font-weight:600}
+  .field-label:first-child{margin-top:6px}
+  .fund-name{background:#fff;border-radius:14px;padding:15px 16px;font-size:15px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+  .fund-name span{display:block;font-size:12px;color:#8a908c;font-weight:400;margin-top:3px}
+  .acct-row{background:#fff;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:10px}
+  .acct-row .grow{flex:1;min-width:0}
+  .acct-row b{font-size:15px;display:block}
+  .acct-row span{font-size:12.5px;color:#8a908c}
+  .acct-row .bal{font-size:14px;font-weight:600;min-width:0;text-align:right;
+    overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .acct-row .eye{color:#8a908c;width:36px;height:36px}
+  .acct-row .eye:active{background:#eef0ee}
+  .amount-input{
+    background:#fff;border-radius:14px;padding:6px 16px;display:flex;align-items:center;gap:8px;
+    border:1.5px solid transparent}
+  .amount-input.err{border-color:#d92d20}
+  .amount-input .cur{font-size:15px;color:#6d736f;font-weight:600}
+  .amount-input input{
+    flex:1;border:0;outline:0;font-size:24px;font-weight:700;padding:12px 0;min-width:0;background:none;
+    font-variant-numeric:tabular-nums}
+  .amount-input input.num-long{font-size:19px}
+  .amount-input input.num-xlong{font-size:15px}
+  .chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .chips button{flex:1;padding:10px 0;border-radius:10px;background:#fff;border:1px solid #dde2de;
+    font-size:14px;min-height:42px;white-space:nowrap}
+  .chips button.on{background:#006b3f;border-color:#006b3f;color:#fff;font-weight:600}
+  .error{display:none;color:#d92d20;font-size:13px;margin:10px 2px 0;line-height:1.55;
+    overflow-wrap:anywhere}
+  .error.show{display:block}
+  .fee-row{display:flex;justify-content:space-between;font-size:14px;color:#6d736f;
+    padding:16px 2px 0}
+  .fee-row b{color:#1a1d1b}
+
+  /* confirm / done */
+  .kv{background:#fff;border-radius:16px;padding:6px 16px}
+  .kv .row{display:flex;justify-content:space-between;gap:20px;padding:11px 0;font-size:14px}
+  .kv .row + .row{border-top:1px solid #eef0ee}
+  .kv .k{color:#8a908c;flex:0 0 auto}
+  .kv .v{font-weight:600;text-align:right;line-height:1.5;flex:1 1 auto;min-width:0;
+    overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .kv .v.num-long{font-size:12.5px}
+  .kv .v.num-xlong{font-size:11px;letter-spacing:-.02em}
+  .num-long{font-size:12.5px}
+  .num-xlong{font-size:11px}
+  .kv .v.green{color:#006b3f}
+  .kv .v.red{color:#d92d20}
+  /* ---------- 基金庫存（複製版新增） ---------- */
+  .hold-hero{background:#006b3f;color:#fff;border-radius:20px;padding:18px;margin-top:8px}
+  .hold-hero .hold-fund{font-size:16px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+  .hold-hero .cap{font-size:12px;color:#bfe3d2;margin-top:12px}
+  .hold-hero .mv{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .hold-hero .mv small{font-size:14px;font-weight:600;color:#bfe3d2}
+  .hold-hero .pnl{font-size:14px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .hold-hero .pnl.up{color:#ffb4ab}
+  .hold-hero .pnl.down{color:#8fe3b8}
+  .sim-tag{display:inline-block;font-size:11px;font-weight:700;color:#006b3f;background:#e6f2ec;
+    border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+  .hold-note{font-size:12px;color:#8a908c;line-height:1.7;margin:12px 2px 0}
+  .hold-empty{background:#fff;border-radius:16px;padding:28px 20px;text-align:center;margin-top:8px}
+  .hold-empty b{display:block;font-size:16px;margin-bottom:6px}
+  .hold-empty span{font-size:13px;color:#8a908c;line-height:1.6}
+  .chg-up{color:#d92d20;font-weight:700}
+  .chg-down{color:#008f46;font-weight:700}
+  .block-msg.red{background:#fdecea;color:#b42318;font-weight:600}
+  .reminder-strip{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    background:#fff;border-radius:16px;padding:13px 16px;margin-top:14px;
+    box-shadow:0 1px 3px rgba(20,30,24,.05);font-size:15px}
+  .reminder-strip[hidden]{display:none}
+  .reminder-strip:active{background:#f2f5f3}
+  .reminder-strip .grow{flex:1;min-width:0}
+  .reminder-strip b{display:block;font-size:15px}
+  .reminder-strip .sub{display:block;font-size:12.5px;color:#8a908c;margin-top:2px;overflow-wrap:anywhere}
+  .reminder-strip .sub.red{color:#d92d20;font-weight:600}
+  .reminder-strip .chev{color:#c3c8c4;flex:0 0 auto}
+  .reminder-mark{width:58px;height:58px;border-radius:50%;background:#e6f2ec;color:#006b3f;
+    display:grid;place-items:center;margin:0 auto 12px}
+  .reminder-mark.warn{background:#fdf0e2;color:#b96a00;font-size:28px;font-weight:800}
+  .done-head{text-align:center;padding:14px 0 16px}
+  .done-head .check{width:58px;height:58px;border-radius:50%;background:#00a651;color:#fff;
+    display:grid;place-items:center;margin:0 auto 12px}
+  .done-head h2{font-size:22px;margin:0 0 6px}
+  .done-head p{font-size:13px;color:#8a908c;margin:0}
+  .progress{height:8px;border-radius:99px;background:#e4e8e5;overflow:hidden;margin:12px 0 8px}
+  .progress i{display:block;height:100%;width:0;background:#00a651;border-radius:99px}
+  .progress-cap{display:flex;justify-content:space-between;font-size:12.5px;color:#8a908c}
+  .progress-cap b{color:#006b3f}
+
+  /* ---------- task list ---------- */
+  .stage{display:flex;width:100vw;height:100dvh}
+  .tasks{
+    flex:0 0 auto;width:264px;height:100dvh;background:#fff;
+    border-right:1px solid #e8ebe9;padding:22px 18px 16px;overflow-y:auto;
+  }
+  .tasks-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}
+  .tasks-head h2{font-size:16px;margin:0}
+  .tasks-hide{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:#6d736f}
+  .tasks-hide:active{background:#eef0ee}
+  .tasks ol{list-style:none;margin:0;padding:0}
+  .tasks li{
+    position:relative;display:flex;align-items:center;gap:11px;
+    padding:10px 10px;border-radius:12px;font-size:14.5px;color:#8a908c;
+  }
+  .tasks li + li{margin-top:2px}
+  .tasks li::before{
+    content:"";position:absolute;left:21px;top:-9px;width:2px;height:12px;background:#e2e7e3;
+  }
+  .tasks li:first-child::before{display:none}
+  .tasks .mark{
+    flex:0 0 auto;width:24px;height:24px;border-radius:50%;
+    border:1.5px solid #ccd3ce;background:#fff;color:#8a908c;
+    display:grid;place-items:center;font-size:12px;font-weight:700;
+  }
+  .tasks li.current{background:#e6f2ec;color:#1a1d1b;font-weight:700}
+  .tasks li.current .mark{background:#006b3f;border-color:#006b3f;color:#fff}
+  .tasks li.done{color:#4a504c}
+  .tasks li.done .mark{background:#00a651;border-color:#00a651;color:#fff;font-size:13px}
+  .tasks-toggle{
+    position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:90;
+    display:none;writing-mode:vertical-rl;letter-spacing:.18em;
+    background:#006b3f;color:#fff;font-size:13px;font-weight:700;
+    padding:14px 7px;border-radius:0 12px 12px 0;min-height:0;
+    box-shadow:0 6px 18px rgba(20,30,24,.25);
+  }
+  body.tasks-collapsed .tasks{display:none}
+  body.tasks-collapsed .tasks-toggle{display:block}
+  /* event box in task panel */
+  .event-box{margin-top:14px;border-top:1px solid #eef0ee;padding-top:12px}
+  .event-box h3{font-size:14px;margin:0 2px 8px}
+  .event-box .ev-btn{display:block;width:100%;text-align:left;background:#fdf3e7;color:#8a4b00;
+    border-radius:12px;padding:11px 12px;font-size:13.5px;font-weight:600;margin-bottom:8px;line-height:1.45}
+  .event-box .ev-btn:active{background:#fbe7cd}
+  .event-box .ev-btn[disabled]{background:#eef0ee;color:#a8adaa;cursor:default}
+  .event-steps{margin-top:4px}
+  .event-steps li{font-size:13.5px;padding:8px 10px}
+
+  /* notification banner */
+  .notif{position:absolute;top:54px;left:12px;right:12px;z-index:80;display:none;width:calc(100% - 24px);
+    text-align:left;background:rgba(28,32,30,.94);color:#fff;border-radius:18px;padding:13px 15px;
+    box-shadow:0 12px 30px rgba(0,0,0,.3)}
+  .notif.show{display:block}
+  .notif .n-head{display:flex;justify-content:space-between;font-size:11.5px;color:#b9c2bc;margin-bottom:4px}
+  .notif .n-head b{color:#7fd6a8;letter-spacing:.08em}
+  .notif .n-title{font-size:14.5px;font-weight:700;margin-bottom:2px}
+  .notif .n-body{font-size:13px;color:#d7ddd9;line-height:1.5;overflow-wrap:anywhere}
+  .warn-head{text-align:center;padding:14px 0 16px}
+  .warn-head .mark2{width:58px;height:58px;border-radius:50%;background:#fdf0e2;color:#b96a00;
+    display:grid;place-items:center;margin:0 auto 12px;font-size:28px;font-weight:800}
+  .warn-head h2{font-size:21px;margin:0 0 6px}
+  .warn-head p{font-size:13.5px;color:#6d736f;margin:0;line-height:1.6}
+  .event-status{display:none;background:#e6f2ec;color:#006b3f;border-radius:12px;
+    padding:12px 14px;font-size:13.5px;font-weight:600;margin-top:12px;line-height:1.55;
+    overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .event-status.show{display:block}
+  .event-status.err{background:#fdecea;color:#b42318}
+  .gmail-notif{position:absolute;top:54px;left:12px;right:12px;z-index:85;display:none;
+    width:calc(100% - 24px);text-align:left;background:rgba(255,255,255,.97);color:#1a1d1b;
+    border-radius:18px;padding:13px 15px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
+  .gmail-notif.show{display:block}
+  .gmail-notif .g-head{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#8a908c;margin-bottom:4px}
+  .gmail-notif .g-head b{color:#4a504c;flex:1}
+  .gmail-notif .g-title{display:block;font-size:14.5px;font-weight:700}
+  .gmail-notif .g-body{display:block;font-size:13px;color:#6d736f;margin-top:1px;overflow-wrap:anywhere}
+  [hidden]{display:none!important}
+  .block-msg{display:none;background:#fdf0e2;color:#8a4b00;border-radius:12px;
+    padding:12px 14px;font-size:13.5px;line-height:1.6;margin-top:14px;text-align:left}
+  .block-msg.show{display:block}
+  .result .compare{border-top:1px solid #eef0ee;margin-top:14px;padding-top:2px;text-align:left}
+  .result .compare .row{padding:8px 0}
+  .result .type .rrbig{font-size:17px;font-weight:800;color:#b96a00;vertical-align:3px;margin-left:8px}
+  .fund .over{display:block;color:#b96a00;font-weight:600;margin-top:2px}
+  .screen.sms{background:#f2f2f4}
+  .sms-head{flex:0 0 auto;background:#f8f8fa;display:flex;align-items:center;gap:10px;
+    padding:10px 14px;border-bottom:1px solid #e3e3e6}
+  .sms-head .avatar{background:#006b3f;width:36px;height:36px;font-size:14px}
+  .sms-head .grow{flex:1;min-width:0}
+  .sms-head b{display:block;font-size:15px}
+  .sms-head span{font-size:12px;color:#8a908c}
+  .sms-scroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 10px;scrollbar-width:none}
+  .sms-scroll::-webkit-scrollbar{display:none}
+  .sms-date{text-align:center;font-size:12px;color:#8e8e93;margin:2px 0 14px}
+  .sms-bubble{background:#e9e9eb;border-radius:18px;border-bottom-left-radius:5px;
+    padding:12px 15px;max-width:86%;font-size:14.5px;line-height:1.7;color:#1a1d1b;
+    overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .sms-bubble b{font-weight:700}
+  @media (min-width:681px){
+    .sms-head,.sms-scroll{
+      padding-left:max(24px,calc((100% - 620px)/2));
+      padding-right:max(24px,calc((100% - 620px)/2));
+    }
+  }
+  .screen.mail{background:#fff}
+  .mail-subject{font-size:20px;line-height:1.4;margin:8px 2px 18px}
+  .mail-from{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #eef0ee}
+  .mail-from .grow{flex:1;min-width:0}
+  .mail-from b{display:block;font-size:15px}
+  .mail-from span{font-size:12.5px;color:#8a908c}
+  .mail-from .mail-date{flex:0 0 auto}
+  .mail-body{font-size:15px;line-height:1.75;color:#333836;padding-top:16px;overflow-wrap:anywhere}
+  .mail-body p{margin:0 0 14px}
+  .mail-body .kv{border:1px solid #eef0ee;margin-bottom:16px}
+
+  /* 聊天室 */
+  .screen.linechat{background:#8ca8d8}
+  .line-head{flex:0 0 auto;background:#fff;display:flex;align-items:center;gap:10px;
+    padding:12px 16px;border-bottom:1px solid #e8ebe9}
+  .line-head .avatar{background:#006b3f}
+  .line-head .grow{flex:1;min-width:0}
+  .line-head b{display:flex;align-items:center;gap:5px;font-size:16px}
+  .line-head span{font-size:12px;color:#8a908c}
+  .line-scroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;
+    padding:16px 14px 10px;scrollbar-width:none}
+  .line-scroll::-webkit-scrollbar{display:none}
+  .msg{display:flex;gap:8px;margin-bottom:14px;align-items:flex-start}
+  .msg .avatar{width:34px;height:34px;font-size:13px}
+  .msg .bubble{background:#fff;border-radius:4px 16px 16px 16px;padding:12px 14px;
+    max-width:82%;font-size:14.5px;line-height:1.65;box-shadow:0 1px 2px rgba(20,30,24,.12);
+    overflow-wrap:anywhere}
+  .msg.me{justify-content:flex-end}
+  .msg.me .bubble{background:#a5e08a;border-radius:16px 4px 16px 16px}
+  .msg .bubble h4{margin:0 0 6px;font-size:15px}
+  .msg .bubble p{margin:0}
+  .msg .bubble p + p{margin-top:8px}
+  .msg .card-links{margin-top:12px;border-top:1px solid #eef0ee}
+  .msg .card-links a{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:11px 2px 2px;font-size:14px;font-weight:700;color:#06a94d;text-decoration:none}
+  .line-bottom{flex:0 0 auto;background:#f5f6f5;border-top:1px solid #e8ebe9;
+    padding:10px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .quick-replies{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+  .quick-replies button{background:#fff;border:1px solid #d8ded9;border-radius:999px;
+    padding:8px 13px;font-size:13.5px;font-weight:600;color:#333836;min-height:38px}
+  .quick-replies button.done{color:#8a908c;background:#eef4f0;border-color:#cfe5d8}
+  .rich-menu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .rich-menu button{background:#fff;border-radius:14px;padding:13px 6px;font-size:13.5px;
+    font-weight:700;line-height:1.4;min-height:58px;box-shadow:0 1px 3px rgba(20,30,24,.06)}
+  .rich-menu button.done{color:#8a908c;background:#eef4f0}
+  .rich-menu button small{display:block;font-size:11px;font-weight:600;color:#00a651;margin-top:2px}
+  .rich-menu .start{grid-column:span 3;background:#06c755;color:#fff;font-size:16px;min-height:52px}
+  .rich-menu .start:active{background:#05a648}
+  .tisa-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    background:#fff;border-radius:16px;padding:14px 16px;margin-top:14px;
+    box-shadow:0 1px 3px rgba(20,30,24,.05);font-size:15px}
+  .tisa-entry:active{background:#f2f5f3}
+  .tisa-entry .grow{flex:1;min-width:0}
+  .tisa-entry b{display:block;font-size:15px}
+  .tisa-entry .sub{display:block;font-size:12.5px;color:#8a908c;margin-top:2px}
+  .tisa-entry .tag{flex:0 0 auto;background:#e6f2ec;color:#006b3f;font-size:12px;
+    font-weight:800;border-radius:6px;padding:4px 8px;letter-spacing:.04em}
+  .tisa-entry .chev{color:#c3c8c4;flex:0 0 auto}
+  @media (min-width:681px){
+    .line-head,.line-scroll,.line-bottom{
+      padding-left:max(24px,calc((100% - 620px)/2));
+      padding-right:max(24px,calc((100% - 620px)/2));
+    }
+  }
+
+  @media (min-width:681px){
+    .scroll,.cta,.appbar,.tabbar{
+      padding-left:max(24px,calc((100% - 620px)/2));
+      padding-right:max(24px,calc((100% - 620px)/2));
+    }
+    .appbar{padding-top:10px;height:62px}
+  }
+  @media (max-width:680px){
+    .statusbar{display:flex}
+    .stage{width:100%;height:100dvh}
+    .phone{width:100%;height:100dvh}
+    .tasks{position:fixed;left:0;top:0;bottom:0;z-index:95;width:100vw;
+      height:100dvh;border-right:0;overflow-y:auto;
+      padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.tasks-collapsed .tasks{display:none}
+    /* keep quick-reply chips clear of the fixed left-edge tasks toggle */
+    .quick-replies{padding-left:40px}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+<aside class="tasks" id="tasks" aria-label="任務表">
+  <div class="tasks-head">
+    <h2>任務表</h2>
+    <button class="tasks-hide" type="button" id="tasksHide" aria-label="隱藏任務表">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg>
+    </button>
+  </div>
+  <ol id="taskList">
+    <li data-step="0"><span class="mark">1</span>聊天室詢問</li>
+    <li data-step="1"><span class="mark">2</span>銀行首頁</li>
+    <li data-step="2"><span class="mark">3</span>開始前確認</li>
+    <li data-step="3"><span class="mark">4</span>開立信託戶</li>
+    <li data-step="4"><span class="mark">5</span>風險評估</li>
+    <li data-step="5"><span class="mark">6</span>簽署特約</li>
+    <li data-step="6"><span class="mark">7</span>選擇基金</li>
+    <li data-step="7"><span class="mark">8</span>設定定期定額</li>
+    <li data-step="8"><span class="mark">9</span>確認申購</li>
+    <li data-step="9"><span class="mark">10</span>申購完成</li>
+    <li data-step="10"><span class="mark">11</span>查看扣款提醒</li>
+    <li data-step="11"><span class="mark">12</span>快轉至扣款日</li>
+    <li data-step="12"><span class="mark">13</span>查看簡訊</li>
+    <li data-step="13"><span class="mark">14</span>查看對帳單</li>
+  </ol>
+  <div class="event-box" id="eventBox" hidden>
+    <h3>突發狀況</h3>
+    <button class="ev-btn" type="button" id="evFailBtn">收到扣款失敗通知</button>
+    <button class="ev-btn" type="button" id="evMissingBtn">查不到第一筆申購結果</button>
+    <ol class="event-steps" id="eventSteps"></ol>
+  </div>
+</aside>
+<button class="tasks-toggle" type="button" id="tasksToggle" aria-label="顯示任務表" aria-expanded="false">任務</button>
+<div class="phone" id="phone">
+
+  <div class="statusbar" aria-hidden="true">
+    <span id="clock">9:41</span>
+    <span class="icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4a10 10 0 0 1 13 0"/><path d="M4 6.8a6.2 6.2 0 0 1 8 0"/><circle cx="8" cy="10" r="1.1" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><path d="M24.5 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity=".5"/></svg>
+    </span>
+  </div>
+
+  <button class="notif" type="button" id="notif" aria-label="扣款失敗通知">
+    <span class="n-head"><b>TREE</b><span>現在</span></span>
+    <span class="n-title" style="display:block">大樹銀行 · 定期定額扣款失敗</span>
+    <span class="n-body" id="notifBody" style="display:block">您的 TISA 定期定額扣款未成功，請點此查看。</span>
+  </button>
+
+  <button class="notif" type="button" id="reminderNotif" aria-label="大樹銀行扣款提醒">
+    <span class="n-head"><b>TREE</b><span>現在</span></span>
+    <span class="n-title" style="display:block">大樹銀行 · 定期定額扣款提醒</span>
+    <span class="n-body" id="reminderNotifBody" style="display:block">您的 TISA 定期定額即將扣款，請點此查看。</span>
+  </button>
+
+  <button class="gmail-notif" type="button" id="gmailNotif" aria-label="郵件通知：TISA 定期定額申購對帳單">
+    <span class="g-head">
+      <svg width="18" height="14" viewBox="0 0 24 18" aria-hidden="true"><path fill="#4285f4" d="M2 16V4l10 7L22 4v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z" opacity=".0"/><path fill="#ea4335" d="M12 10.2 2.6 3.4A2 2 0 0 1 4 3h16a2 2 0 0 1 1.4.4Z"/><path fill="#4285f4" d="M2 5.2 6 8v10H4a2 2 0 0 1-2-2Z"/><path fill="#34a853" d="M22 5.2 18 8v10h2a2 2 0 0 0 2-2Z"/><path fill="#fbbc04" d="M6 8l6 4.4L18 8v10H6Z" opacity=".0"/><path fill="#c5221f" d="M6 8v10h12V8l-6 4.4Z" opacity=".12"/></svg>
+      <b>郵件</b><span>現在</span>
+    </span>
+    <span class="g-title">大樹銀行</span>
+    <span class="g-body">TISA 定期定額申購對帳單</span>
+  </button>
+
+  <button class="gmail-notif" type="button" id="smsNotif" aria-label="簡訊通知：大樹銀行扣款成功">
+    <span class="g-head">
+      <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#34c759"/><path fill="#fff" d="M12 5.2c3.9 0 7 2.6 7 5.9s-3.1 5.9-7 5.9c-.8 0-1.5-.1-2.2-.3L6 18.6l1-2.9C5.7 14.6 5 12.9 5 11.1 5 7.8 8.1 5.2 12 5.2Z"/></svg>
+      <b>訊息</b><span>現在</span>
+    </span>
+    <span class="g-title">大樹銀行</span>
+    <span class="g-body" id="smsNotifBody">定期定額扣款成功</span>
+  </button>
+
+  <!-- 聊天室官方帳號 -->
+  <section class="screen linechat active" data-screen="line">
+    <div class="line-head">
+      <span class="avatar">樹</span>
+      <div class="grow">
+        <b>大樹銀行
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-label="官方帳號"><path fill="#06c755" d="M12 1.8 14.5 4l3.3-.3.9 3.2 3 1.4-1.3 3 1.3 3-3 1.4-.9 3.2-3.3-.3L12 21.2 9.5 18.6l-3.3.3-.9-3.2-3-1.4 1.3-3-1.3-3 3-1.4.9-3.2 3.3.3Z"/><path fill="#fff" d="m10.6 15.6-3-3 1.4-1.4 1.6 1.6 4.4-4.4 1.4 1.4Z"/></svg>
+        </b>
+        <span>聊天室官方帳號</span>
+      </div>
+    </div>
+    <div class="line-scroll" id="lineChat"></div>
+    <div class="line-bottom">
+      <div class="quick-replies" id="quickReplies"></div>
+      <div class="rich-menu" id="richMenu"></div>
+    </div>
+  </section>
+
+  <!-- 首頁 -->
+  <section class="screen" data-screen="home">
+    <div class="scroll">
+      <div class="home-head">
+        <div class="avatar">您</div>
+        <div class="hi"><b>您好</b><span>大樹銀行</span></div>
+        <span class="brand">TREE</span>
+        <button class="iconbtn" aria-label="通知">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
+        </button>
+      </div>
+
+      <div class="balance">
+        <div class="row"><span class="label">台幣存款</span><span class="acct">**** **** 1234</span></div>
+        <div class="amount">
+          <small>NT$</small><b data-balance>••••••</b>
+          <button class="eye" data-eye aria-label="顯示餘額">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="acts">
+          <button type="button">轉帳</button>
+          <button type="button">繳費</button>
+          <button type="button">換匯</button>
+          <button type="button" data-go="more">更多</button>
+        </div>
+      </div>
+
+      <button class="tisa-entry" type="button" id="homeTisaBtn">
+        <span class="tag">TISA</span>
+        <span class="grow"><b>TISA 定期定額</b><span class="sub">每月 NT$1,000 起 · 免手續費</span></span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+
+      <button class="reminder-strip" type="button" id="homeReminder" hidden>
+        <span class="dot"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></span>
+        <span class="grow"><b>定期定額扣款提醒</b><span class="sub" id="homeReminderSub"></span></span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+
+      <div class="grid">
+        <button type="button" data-go="fund">
+          <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.5 8.5 12l3.5 3.5L20 7.5"/><path d="M15 7.5h5v5"/></svg></span>基金
+        </button>
+        <button type="button">
+          <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>股票
+        </button>
+        <button type="button">
+          <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg></span>信用卡
+        </button>
+        <button type="button">
+          <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>貸款
+        </button>
+        <button type="button">
+          <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.5v5c0 4.6 3 8.4 7 10 4-1.6 7-5.4 7-10v-5Z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/></svg></span>保險
+        </button>
+        <button type="button">
+          <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg></span>外幣
+        </button>
+        <button type="button">
+          <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15.5h4"/></svg></span>帳戶
+        </button>
+        <button type="button" data-go="more">
+          <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>更多
+        </button>
+      </div>
+
+      <h2 class="sect">我的資產</h2>
+      <div class="card">
+        <div class="line"><span class="grow">台幣存款<span class="sub">**** **** 1234</span></span><span class="val">NT$ <span data-balance>••••••</span></span></div>
+        <button class="line" type="button" data-go="fund">
+          <span class="grow">基金<span class="sub" id="homeFundSub">尚未申購</span></span>
+          <span class="val" id="homeFundVal"></span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+        <div class="line"><span class="grow">信用卡<span class="sub">本期應繳</span></span><span class="val">NT$ 0</span></div>
+      </div>
+
+      <p class="fineprint">模擬申購／非大樹銀行官方 App</p>
+    </div>
+    <nav class="tabbar">
+      <button type="button" class="on">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m4 11 8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1Z"/></svg>首頁
+      </button>
+      <button type="button">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/></svg>帳戶
+      </button>
+      <button type="button" data-go="fund">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.5 8.5 12l3.5 3.5L20 7.5"/><path d="M15 7.5h5v5"/></svg>投資
+      </button>
+      <button type="button" data-go="more">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>更多
+      </button>
+    </nav>
+  </section>
+
+  <!-- 更多 -->
+  <section class="screen" data-screen="more">
+    <div class="appbar">
+      <span class="side"><button class="iconbtn" data-go="home" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <h1>更多</h1><span class="side"></span>
+    </div>
+    <div class="scroll">
+      <h2 class="sect" style="margin-top:8px">投資理財</h2>
+      <div class="card">
+        <button class="line" type="button" data-go="fund">
+          <span class="dot"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.5 8.5 12l3.5 3.5L20 7.5"/><path d="M15 7.5h5v5"/></svg></span>
+          <span class="grow">基金</span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+        <button class="line" type="button" data-go="holdings">
+          <span class="dot"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15.5h4"/></svg></span>
+          <span class="grow">基金庫存</span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+        <button class="line" type="button">
+          <span class="dot"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
+          <span class="grow">股票</span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+        <button class="line" type="button">
+          <span class="dot"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+          <span class="grow">債券</span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <h2 class="sect">其他服務</h2>
+      <div class="card">
+        <button class="line" type="button"><span class="grow">信用卡</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button class="line" type="button"><span class="grow">貸款</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button class="line" type="button"><span class="grow">保險</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button class="line" type="button"><span class="grow">設定</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 基金 -->
+  <section class="screen" data-screen="fund">
+    <div class="appbar">
+      <span class="side"><button class="iconbtn" data-go="home" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <h1>基金</h1><span class="side"></span>
+    </div>
+    <div class="scroll">
+      <div class="tabs" role="tablist">
+        <button type="button" data-tab="mine">我的基金</button>
+        <button type="button" data-tab="buy">基金申購</button>
+        <button type="button" class="on" data-tab="tisa">TISA</button>
+      </div>
+
+      <div data-pane="tisa">
+        <div class="tisa-card">
+          <span class="tag">TISA</span>
+          <h2>TISA 定期定額</h2>
+          <p>TISA 級別 67 檔、R 級別 33 檔，每月自動扣款，連續扣款 24 個月。</p>
+          <div class="facts">
+            <div><b>NT$1,000 起</b><span>每筆最低</span></div>
+            <div><b>免手續費</b><span>申購費用</span></div>
+            <div><b>24 個月</b><span>連續扣款</span></div>
+          </div>
+        </div>
+      </div>
+      <div data-pane="buy" hidden>
+        <div class="card">
+          <button class="line" type="button" data-go="precheck"><span class="grow">定期定額申購</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div data-pane="mine" hidden>
+        <div class="card" id="mineCard">
+          <div class="line"><span class="grow" id="mineText">尚未申購基金</span></div>
+          <button class="line" type="button" data-go="holdings">
+            <span class="grow">查看基金庫存</span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+          <button class="line" type="button" id="mineContractBtn" hidden>
+            <span class="grow">查看申購契約</span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="cta" id="fundCta">
+      <button class="btn" type="button" data-go="precheck">開始申購</button>
+    </div>
+  </section>
+
+
+  <!-- 開始前確認 -->
+  <section class="screen" data-screen="precheck">
+    <div class="appbar">
+      <span class="side"><button class="iconbtn" data-go="fund" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <h1>開始前確認</h1><span class="side"></span>
+    </div>
+    <div class="scroll">
+      <div class="pre-item" id="preItemAmount">
+        <div class="pre-head"><span class="mark">1</span><h3>每月扣款金額</h3><span class="state">未完成</span></div>
+        <div class="pre-amount" id="preAmountBox">
+          <span class="cur">NT$</span>
+          <input id="preAmount" type="text" inputmode="numeric" aria-label="每月扣款金額">
+        </div>
+        <p class="error" id="preAmountError">每月扣款金額最低為 NT$1,000</p>
+        <p class="pre-sub">最低依級別：TISA 級別 NT$1,000、R 級別 NT$3,000，僅定期定額。每月依系統上限 NT$100,000，基金上限更低者照基金。</p>
+      </div>
+
+      <div class="pre-item" id="preItemFund">
+        <div class="pre-head"><span class="mark">2</span><h3>選擇基金</h3><span class="state">未完成</span></div>
+        <label class="pre-search">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <input id="preSearch" type="search" placeholder="搜尋基金名稱" aria-label="搜尋基金名稱">
+        </label>
+        <p class="count-line"><span>共 <b>100</b> 檔（TISA 67 · R 33）</span><span id="preCount">顯示 100 檔</span></p>
+        <div class="pre-fund-list" id="preFundList"></div>
+        <p class="pre-selected" id="preSelected"></p>
+      </div>
+
+      <div class="pre-item" id="preItemChannel">
+        <div class="pre-head"><span class="mark">3</span><h3>查詢管道</h3><span class="state">未完成</span></div>
+        <div class="channel">
+          <div class="grow"><b>集保 TISA 帳戶查詢平台</b><span>TISA 基金查詢</span></div>
+          <a href="https://tisa.tdcc.com.tw/home/bas101" target="_blank" rel="noopener">開啟</a>
+        </div>
+        <div class="channel">
+          <div class="grow"><b>銷售機構</b><span>集保平台銷售機構查詢</span></div>
+          <a href="https://tisa.tdcc.com.tw/home/bas201" target="_blank" rel="noopener">開啟</a>
+        </div>
+        <div class="channel">
+          <div class="grow"><b>公開說明書</b><span>經理公司網站／公開資訊觀測站</span></div>
+          <a href="https://mops.twse.com.tw/" target="_blank" rel="noopener">開啟</a>
+        </div>
+        <button class="agree" type="button" id="preChannelBtn" aria-pressed="false">
+          <span class="box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span>
+          我已知道查詢管道
+        </button>
+      </div>
+    </div>
+    <div class="cta">
+      <button class="btn" type="button" id="preBtn" disabled>開始申購</button>
+    </div>
+  </section>
+
+  <!-- 開立特定金錢信託帳戶 -->
+  <section class="screen" data-screen="trust">
+    <div class="appbar">
+      <span class="side"><button class="iconbtn" data-go="precheck" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <h1>開立信託帳戶</h1><span class="side"></span>
+    </div>
+    <div class="scroll">
+      <div id="trustForm">
+        <h2 class="lead">開立特定金錢信託帳戶</h2>
+        <p class="desc">您尚未申購過基金，申購前需先開立特定金錢信託帳戶。</p>
+        <div class="kv">
+          <div class="row"><span class="k">委託人</span><span class="v">＊＊＊</span></div>
+          <div class="row"><span class="k">身分證字號</span><span class="v">＊＊＊＊＊1234</span></div>
+          <div class="row"><span class="k">信託帳戶</span><span class="v">特定金錢信託帳戶</span></div>
+          <div class="row"><span class="k">扣款帳戶</span><span class="v">台幣存款 ****1234</span></div>
+          <div class="row"><span class="k">信託用途</span><span class="v">基金定期定額申購</span></div>
+        </div>
+        <button class="agree" type="button" id="trustAgreeBtn" aria-pressed="false">
+          <span class="box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span>
+          我已閱讀並同意特定金錢信託契約
+        </button>
+      </div>
+      <div id="trustSuccess" hidden>
+        <div class="done-head">
+          <div class="check">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>
+          </div>
+          <h2>信託帳戶開立成功</h2>
+          <p>特定金錢信託帳戶 ****5678</p>
+        </div>
+        <div class="kv">
+          <div class="row"><span class="k">信託帳戶</span><span class="v">****5678</span></div>
+          <div class="row"><span class="k">扣款帳戶</span><span class="v">台幣存款 ****1234</span></div>
+          <div class="row"><span class="k">下一步</span><span class="v">投資人風險屬性評估</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cta">
+      <button class="btn" type="button" id="trustBtn" disabled>開立信託帳戶</button>
+    </div>
+  </section>
+
+  <!-- 風險評估 -->
+  <section class="screen" data-screen="risk">
+    <div class="appbar">
+      <span class="side"><button class="iconbtn" data-go="trust" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <h1>風險屬性評估</h1><span class="side"></span>
+    </div>
+    <div class="scroll">
+      <div id="riskForm">
+        <h2 class="lead">投資人風險屬性評估問卷</h2>
+        <p class="desc" id="riskFundLine">請依您的實際情況作答。</p>
+        <div class="q" data-q="0">
+          <h3><span>1</span>您的投資經驗？</h3>
+          <div class="opts">
+            <button type="button" data-v="1">無經驗</button>
+            <button type="button" data-v="2">1–3 年</button>
+            <button type="button" data-v="3">3 年以上</button>
+          </div>
+        </div>
+        <div class="q" data-q="1">
+          <h3><span>2</span>可接受的帳面波動？</h3>
+          <div class="opts">
+            <button type="button" data-v="1">±5% 以內</button>
+            <button type="button" data-v="2">±10% 以內</button>
+            <button type="button" data-v="3">±20% 以上</button>
+          </div>
+        </div>
+        <div class="q" data-q="2">
+          <h3><span>3</span>預計投資期間？</h3>
+          <div class="opts">
+            <button type="button" data-v="1">1 年以內</button>
+            <button type="button" data-v="2">1–3 年</button>
+            <button type="button" data-v="3">3 年以上</button>
+          </div>
+        </div>
+      </div>
+      <div id="riskResult" hidden>
+        <h2 class="lead">評估結果</h2>
+        <p class="desc">&nbsp;</p>
+        <div class="result">
+          <div class="cap">您的風險屬性</div>
+          <div class="type"><span id="riskType">穩健型</span><span class="rrbig" id="riskRR">RR3</span></div>
+          <p id="riskDesc">可接受中度波動，追求長期穩健成長。</p>
+          <div class="compare kv" id="riskCompare" style="padding:0"></div>
+          <div class="block-msg" id="riskBlockMsg"></div>
+          <div class="rec"><span>推薦每月投資金額</span><b id="riskRec">NT$ 5,000</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="cta">
+      <button class="btn" type="button" id="riskBtn" disabled>查看結果</button>
+      <button class="btn ghost" type="button" id="riskRedoBtn" hidden>重新評估</button>
+    </div>
+  </section>
+
+  <!-- 簽署特約 -->
+  <section class="screen" data-screen="terms">
+    <div class="appbar">
+      <span class="side"><button class="iconbtn" data-go="risk" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <h1>TISA 特約</h1><span class="side"></span>
+    </div>
+    <div class="scroll">
+      <h2 class="lead">簽署 TISA 特約條款</h2>
+      <p class="desc">申購前請詳閱以下約定。</p>
+      <div class="terms">
+        <ul>
+          <li>TISA 僅提供定期定額申購，固定金額、固定扣款日自動扣款。</li>
+          <li>每筆扣款金額最低依基金級別：TISA 級別 NT$1,000、R 級別 NT$3,000；每月依系統上限 NT$100,000，基金上限更低者照基金，免申購手續費。</li>
+          <li>基金經理費低於1%（含）以下，以新台幣計價。TISA 級別不配息；R 級別配息情形依各基金公開說明書，配息相關警語適用於 R 級別等其他級別。</li>
+          <li>首次扣款成功後，應連續扣款 24 個月。</li>
+          <li>未滿 24 個月終止、贖回或扣款失敗者，6 個月內不得就同一基金級別新增定期定額。</li>
+        </ul>
+      </div>
+      <button class="agree" type="button" id="agreeBtn" aria-pressed="false">
+        <span class="box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span>
+        我已閱讀並同意 TISA 特約條款
+      </button>
+    </div>
+    <div class="cta">
+      <button class="btn" type="button" id="termsBtn" disabled>同意並繼續</button>
+    </div>
+  </section>
+
+  <!-- 選擇基金 -->
+  <section class="screen" data-screen="pick">
+    <div class="appbar">
+      <span class="side"><button class="iconbtn" data-go="terms" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <h1>選擇基金</h1><span class="side"></span>
+    </div>
+    <div class="scroll">
+      <label class="search">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="fundSearch" type="search" placeholder="搜尋基金名稱" aria-label="搜尋基金名稱">
+      </label>
+      <div class="filters">
+        <select id="filterOrg" aria-label="投信"><option value="">全部投信</option></select>
+        <select id="filterCls" aria-label="級別">
+          <option value="">全部級別</option><option value="TISA">TISA 級別</option><option value="R">R 級別</option>
+        </select>
+        <select id="filterRr" aria-label="風險等級">
+          <option value="">全部風險</option><option>RR2</option><option>RR3</option><option>RR4</option><option>RR5</option>
+        </select>
+      </div>
+      <p class="count-line"><span>共 <b>100</b> 檔（TISA 67 · R 33）· <span id="fundCount">顯示 100 檔</span></span><span>集保 TISA 帳戶查詢平台 · 2026/12/29</span></p>
+      <div id="fundList"></div>
+      <p class="empty" id="fundEmpty">查無符合的基金</p>
+    </div>
+    <div class="cta">
+      <button class="btn" type="button" id="pickBtn" disabled>下一步</button>
+    </div>
+  </section>
+
+  <!-- 基金詳細 -->
+  <section class="screen" data-screen="fundDetail">
+    <div class="appbar">
+      <span class="side"><button class="iconbtn" data-go="pick" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <h1>基金詳細</h1><span class="side"></span>
+    </div>
+    <div class="scroll">
+      <h2 class="lead" id="detailName" style="font-size:20px">—</h2>
+      <p class="desc" id="detailSub">—</p>
+      <div class="kv" id="detailKv"></div>
+      <p class="warn-line" id="detailWarn" hidden></p>
+      <div class="detail-links">
+        <a id="detailFundclear" href="https://www.fundclear.com.tw/" target="_blank" rel="noopener">基金資訊觀測站</a>
+        <a href="https://tisa.tdcc.com.tw/home/bas101" target="_blank" rel="noopener">集保 TISA 基金查詢</a>
+      </div>
+    </div>
+    <div class="cta">
+      <button class="btn" type="button" id="detailBtn">定期定額申購</button>
+      <button class="btn ghost" type="button" id="detailPickBtn" hidden>改選其他基金</button>
+      <button class="btn ghost" type="button" id="detailRedoBtn" hidden>重新評估</button>
+    </div>
+  </section>
+
+  <!-- 設定定期定額 -->
+  <section class="screen" data-screen="setup">
+    <div class="appbar">
+      <span class="side"><button class="iconbtn" data-go="pick" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <h1>設定定期定額</h1><span class="side"></span>
+    </div>
+    <div class="scroll">
+      <p class="field-label">申購基金</p>
+      <div class="fund-name" id="setupFund">—<span>TISA 定期定額</span></div>
+
+      <p class="field-label">扣款帳戶</p>
+      <div class="acct-row">
+        <div class="grow"><b>台幣存款</b><span>**** **** 1234</span></div>
+        <span class="bal">NT$ <span data-balance>••••••</span></span>
+        <button class="eye" data-eye aria-label="顯示餘額">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+
+      <p class="field-label">每月扣款金額</p>
+      <div class="amount-input" id="amountBox">
+        <span class="cur">NT$</span>
+        <input id="amount" type="text" inputmode="numeric" value="1,000" aria-label="每月扣款金額">
+      </div>
+      <p class="error" id="amountError">申購金額最低為 NT$1,000</p>
+      <div class="chips" id="amountChips">
+        <button type="button" data-amt="1000" class="on">1,000</button>
+        <button type="button" data-amt="3000">3,000</button>
+        <button type="button" data-amt="5000">5,000</button>
+        <button type="button" data-amt="10000">10,000</button>
+      </div>
+
+      <p class="compare-line" id="amountCompare"></p>
+
+      <p class="field-label">扣款日期</p>
+      <div class="chips" id="dayChips" style="margin-top:0">
+        <button type="button" data-day="6" class="on">每月 6 日</button>
+        <button type="button" data-day="16">每月 16 日</button>
+        <button type="button" data-day="26">每月 26 日</button>
+      </div>
+
+      <div class="fee-row"><span>申購手續費</span><b>NT$ 0</b></div>
+      <div class="fee-row" style="padding-top:10px"><span>連續扣款</span><b>24 個月</b></div>
+    </div>
+    <div class="cta">
+      <button class="btn" type="button" id="setupBtn">下一步</button>
+    </div>
+  </section>
+
+  <!-- 確認申購 -->
+  <section class="screen" data-screen="confirm">
+    <div class="appbar">
+      <span class="side"><button class="iconbtn" data-go="setup" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <h1>確認申購</h1><span class="side"></span>
+    </div>
+    <div class="scroll">
+      <h2 class="lead">請確認申購內容</h2>
+      <p class="desc">&nbsp;</p>
+      <div class="kv" id="confirmKv"></div>
+      <p class="warn-line">提醒：首次扣款成功後應連續扣款 24 個月；未滿 24 期終止、贖回或扣款失敗者，6 個月內不得就同一基金級別新增定期定額。</p>
+    </div>
+    <div class="cta">
+      <button class="btn" type="button" id="confirmBtn">確認申購</button>
+      <button class="btn ghost" type="button" data-go="setup">返回修改</button>
+    </div>
+  </section>
+
+  <!-- 申購完成 -->
+  <section class="screen" data-screen="done">
+    <div class="scroll">
+      <div class="done-head">
+        <div class="check">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>
+        </div>
+        <h2>申購成功</h2>
+        <p id="contractNo">契約編號 —</p>
+      </div>
+      <div class="kv" id="doneKv"></div>
+      <div class="event-status" id="eventStatus"></div>
+      <h2 class="sect" style="margin:14px 2px 7px">扣款進度</h2>
+      <div class="card" style="padding:14px 16px">
+        <div class="progress-cap"><span>已扣款 <b id="debitCount">0</b> 期</span><span>共 24 期</span></div>
+        <div class="progress"><i id="debitBar"></i></div>
+        <div class="progress-cap"><span id="firstDebitCap">首次扣款 —</span><span id="debitRatio">0 / 24</span></div>
+      </div>
+      <h2 class="sect" style="margin:14px 2px 7px">我的基金</h2>
+      <div class="kv">
+        <div class="row"><span class="k">持有單位</span><span class="v" id="holdUnits">0.0000</span></div>
+        <div class="row"><span class="k">參考市值</span><span class="v" id="holdValue">NT$ 0</span></div>
+      </div>
+      <button class="btn ghost" type="button" data-go="holdings" style="margin-top:12px">查看基金庫存</button>
+      <button class="btn ghost" type="button" id="reminderBtn" hidden style="margin-top:12px">查看扣款提醒</button>
+      <button class="btn ghost" type="button" id="smsBtn" hidden style="margin-top:12px">查看扣款簡訊</button>
+      <button class="btn ghost" type="button" id="statementBtn" hidden style="margin-top:10px">查看申購對帳單</button>
+      <button class="btn ghost" type="button" id="restartBtn" style="margin-top:10px">重新申購</button>
+    </div>
+    <div class="cta">
+      <button class="btn" type="button" id="ffBtn">快轉至首次扣款日前兩天</button>
+      <button class="btn ghost" type="button" data-go="home">回首頁</button>
+    </div>
+  </section>
+
+  <!-- 基金庫存（複製版新增） -->
+  <section class="screen" data-screen="holdings">
+    <div class="appbar">
+      <span class="side"><button class="iconbtn" id="holdingsBack" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <h1>基金庫存</h1><span class="side"></span>
+    </div>
+    <div class="scroll">
+      <div id="holdingsBody"></div>
+      <p class="hold-note">淨值為模擬淨值，非基金真實淨值：快轉每前進一天，模擬淨值隨機漲跌一次（±4% 內，漲 65%、跌 35%），市值與損益隨之更新；扣款成交淨值用扣款當天淨值。持有單位＝各期「扣款金額 ÷ 成交淨值（模擬）」累加；平均成本淨值＝累計投入 ÷ 持有單位；市值＝持有單位 × 現在模擬淨值；損益＝市值 − 累計投入。</p>
+      <p class="fineprint">模擬申購／非大樹銀行官方 App</p>
+    </div>
+    <div class="cta">
+      <button class="btn ghost" type="button" data-go="home" style="margin-top:0">回首頁</button>
+    </div>
+  </section>
+
+  <!-- 申購對帳單信件 -->
+  <section class="screen mail" data-screen="email">
+    <div class="appbar">
+      <span class="side"><button class="iconbtn" data-go="done" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <h1></h1><span class="side"></span>
+    </div>
+    <div class="scroll">
+      <h2 class="mail-subject">TISA 定期定額申購對帳單</h2>
+      <div class="mail-from">
+        <span class="avatar">樹</span>
+        <div class="grow"><b>大樹銀行</b><span>寄給我</span></div>
+        <span class="mail-date" id="mailDate">—</span>
+      </div>
+      <div class="mail-body">
+        <p>您好：</p>
+        <p id="mailLead">您的 TISA 定期定額扣款已成功，申購明細如下。</p>
+        <div class="kv" id="mailKv"></div>
+        <p>後續將依約定扣款日每月自動扣款，共 24 期。如需查詢申購紀錄，請至集保 TISA 帳戶查詢平台或洽往來銷售機構。</p>
+        <p>大樹銀行 敬上</p>
+      </div>
+    </div>
+    <div class="cta">
+      <button class="btn" type="button" data-go="done">查看契約</button>
+    </div>
+  </section>
+
+  <!-- 扣款簡訊 -->
+  <section class="screen sms" data-screen="sms">
+    <div class="sms-head">
+      <button class="iconbtn" data-go="done" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button>
+      <span class="avatar">樹</span>
+      <div class="grow"><b>大樹銀行</b><span>訊息</span></div>
+    </div>
+    <div class="sms-scroll">
+      <p class="sms-date" id="smsDate">—</p>
+      <div class="sms-bubble" id="smsBubble">—</div>
+    </div>
+    <div class="cta" style="background:#f2f2f4">
+      <button class="btn" type="button" id="smsAccountBtn">查看帳戶</button>
+      <button class="btn ghost" type="button" data-go="done">查看契約</button>
+    </div>
+  </section>
+
+  <!-- 扣款提醒 -->
+  <section class="screen" data-screen="reminder">
+    <div class="appbar">
+      <span class="side"><button class="iconbtn" data-go="done" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button></span>
+      <h1>扣款提醒</h1><span class="side"></span>
+    </div>
+    <div class="scroll">
+      <div class="warn-head">
+        <div class="reminder-mark" id="reminderMark">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
+        </div>
+        <h2>定期定額扣款提醒</h2>
+        <p id="reminderLead">—</p>
+      </div>
+      <div class="kv" id="reminderKv"></div>
+      <div class="block-msg red" id="reminderWarn"></div>
+    </div>
+    <div class="cta">
+      <button class="btn" type="button" id="reminderFfBtn">快轉至扣款日</button>
+      <button class="btn ghost" type="button" id="reminderAccountBtn">查看帳戶</button>
+    </div>
+  </section>
+
+  <!-- 突發狀況處理 -->
+  <section class="screen" data-screen="event">
+    <div class="appbar">
+      <span class="side"></span>
+      <h1 id="eventTitle">通知</h1><span class="side"></span>
+    </div>
+    <div class="scroll" id="eventBody"></div>
+    <div class="cta">
+      <button class="btn" type="button" id="eventBtn">確認</button>
+    </div>
+  </section>
+
+</div>
+</div>
+
+<script>
+(function(){
+  var FUNDS = [
+    {"name":"大都會ESG量化多重資產基金-TISA類型","org":"大都會投信","cls":"TISA","type":"多重資產型","rr":"RR3","fee":"0.6%","min":1000,"max":0,"no":"88110832W","warn":"本基金有相當比重投資於非投資等級之高風險債券"},
+    {"name":"大都會巨人基金-TISA類型","org":"大都會投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.5%","min":1000,"max":0,"no":"20094820D"},
+    {"name":"中國信託科技趨勢多重資產基金-臺幣TISA","org":"中國信託投信","cls":"TISA","type":"多重資產型","rr":"RR3","fee":"0.6%","min":1000,"max":100000,"no":"88253351G","warn":"本基金有相當比重投資於非投資等級之高風險債券"},
+    {"name":"元大台灣加權股價指數基金-新台幣R類型","org":"元大投信","cls":"R","type":"其它類型","rr":"RR4","fee":"","min":3000,"max":100000,"no":"99346928B","feeFull":"本基金淨資產價值為新台幣捌拾億元或低於新台幣捌拾億元時按每年0.6%，超過新台幣捌拾億元時按0.5%計算"},
+    {"name":"元大台灣卓越50ETF連結基金-新台幣TISA類型","org":"元大投信","cls":"TISA","type":"ETF連結基金","rr":"RR4","fee":"","min":1000,"max":0,"no":"75970963C","feeFull":"淨資產價值乘以主基金(即元大台灣卓越50基金)所定之當日經理公司報酬費率後，乘以百分之五十計算"},
+    {"name":"元大台灣高股息ETF連結基金-新台幣TISA類型","org":"元大投信","cls":"TISA","type":"ETF連結基金","rr":"RR4","fee":"","min":1000,"max":0,"no":"75970921C","feeFull":"經理公司之報酬係按本基金淨資產價值乘以主基金(即元大台灣高股息基金)所之當日經理公司報酬費率後，乘以百分之五十計算之。","warn":"本基金並無保證收益及配息"},
+    {"name":"元大台灣高股息優質龍頭基金-新台幣R類型","org":"元大投信","cls":"R","type":"股票型","rr":"RR4","fee":"","min":3000,"max":100000,"no":"76959044E","feeFull":"淨資產價值於新臺幣伍拾億元(含)以下時，按每年百分之壹點零零(1.00％)之比率計算；淨資產價值逾新臺幣伍拾億元(不含)時，按每年百分之零點柒捌(0.78％)之比率計算。","warn":"本基金之配息來源可能為收益平準金且並無保證收益及配息"},
+    {"name":"元大全球ETF穩健組合基金-新台幣R類型","org":"元大投信","cls":"R","type":"組合型","rr":"RR3","fee":"0.90%","min":3000,"max":100000,"no":"99967974B"},
+    {"name":"台中銀大發基金TISA(累積型-新台幣)","org":"台中銀投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.6%","min":1000,"max":0,"no":"97972846C"},
+    {"name":"台新大三通基金-TISA","org":"台新投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.6%","min":1000,"max":100000,"no":"13986924B"},
+    {"name":"台新中國通基金_TISA","org":"台新投信","cls":"TISA","type":"股票型","rr":"RR5","fee":"0.6%","min":1000,"max":100000,"no":"80894446B"},
+    {"name":"台新主流基金-TISA類型","org":"台新投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.6%","min":1000,"max":100000,"no":"48858663B"},
+    {"name":"台新台灣中小基金_TISA","org":"台新投信","cls":"TISA","type":"股票型","rr":"RR5","fee":"0.6%","min":1000,"max":100000,"no":"81588536B"},
+    {"name":"台新台灣富貴基金-TISA","org":"台新投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.6%","min":1000,"max":100000,"no":"00974241B"},
+    {"name":"台新全球債券基金(R類型)新台幣","org":"台新投信","cls":"R","type":"其它類型","rr":"RR2","fee":"0.75%","min":3000,"max":100000,"no":"42443463G","warn":"本基金有一定比重得投資於非投資等級之高風險債券"},
+    {"name":"台新高股息平衡基金_TISA","org":"台新投信","cls":"TISA","type":"其它類型","rr":"RR4","fee":"0.6%","min":1000,"max":100000,"no":"21719942E"},
+    {"name":"永豐中小基金-TISA類型","org":"永豐投信","cls":"TISA","type":"股票型","rr":"RR5","fee":"0.60%","min":1000,"max":0,"no":"13998344C"},
+    {"name":"永豐永豐基金-R類型","org":"永豐投信","cls":"R","type":"股票型","rr":"RR4","fee":"0.95%","min":3000,"max":100000,"no":"81594690C"},
+    {"name":"永豐永豐基金-TISA類型","org":"永豐投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.60%","min":1000,"max":0,"no":"81594690D"},
+    {"name":"永豐趨勢平衡基金-TISA類型","org":"永豐投信","cls":"TISA","type":"其它類型","rr":"RR4","fee":"0.60%","min":1000,"max":0,"no":"14706582B"},
+    {"name":"玉山中小型股基金-TISA級別","org":"玉山投信","cls":"TISA","type":"股票型","rr":"RR5","fee":"0.60%","min":1000,"max":0,"no":"83866508B"},
+    {"name":"玉山全球生態友善ESG多重資產基金-新臺幣-TISA級別","org":"玉山投信","cls":"TISA","type":"多重資產型","rr":"RR3","fee":"0.6%","min":1000,"max":0,"no":"88319017M","warn":"本基金有相當比重投資於非投資等級之高風險債券"},
+    {"name":"玉山金平衡基金-R級別","org":"玉山投信","cls":"R","type":"其它類型","rr":"RR4","fee":"0.99%","min":3000,"max":0,"no":"18044064B","warn":"本基金有相當比重投資於非投資等級之高風險債券"},
+    {"name":"玉山金平衡基金-TISA級別","org":"玉山投信","cls":"TISA","type":"其它類型","rr":"RR4","fee":"0.60%","min":1000,"max":0,"no":"18044064C","warn":"本基金有相當比重投資於非投資等級之高風險債券"},
+    {"name":"玉山金滿意基金-R級別","org":"玉山投信","cls":"R","type":"股票型","rr":"RR4","fee":"0.99%","min":3000,"max":0,"no":"92013967B"},
+    {"name":"玉山金滿意基金-TISA級別","org":"玉山投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.6%","min":1000,"max":0,"no":"92013967C"},
+    {"name":"玉山高成長基金-TISA級別","org":"玉山投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.6%","min":1000,"max":0,"no":"01032183C"},
+    {"name":"玉山策略成長ETF組合基金-新台幣R級別","org":"玉山投信","cls":"R","type":"組合型","rr":"RR4","fee":"0.99%","min":3000,"max":0,"no":"42479905C"},
+    {"name":"玉山策略成長ETF組合基金-新台幣-TISA級別","org":"玉山投信","cls":"TISA","type":"組合型","rr":"RR4","fee":"0.6%","min":1000,"max":0,"no":"42479905D"},
+    {"name":"玉山新世紀基金-R級別","org":"玉山投信","cls":"R","type":"股票型","rr":"RR4","fee":"0.99%","min":3000,"max":0,"no":"17602625B"},
+    {"name":"玉山新世紀基金-TISA級別","org":"玉山投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.6%","min":1000,"max":0,"no":"17602625C"},
+    {"name":"兆豐全球基金-TISA類型","org":"兆豐投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.5%","min":1000,"max":0,"no":"00992769B"},
+    {"name":"兆豐國民基金-TISA類型","org":"兆豐投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.5%","min":1000,"max":0,"no":"01050148B"},
+    {"name":"兆豐萬全基金-R類型","org":"兆豐投信","cls":"R","type":"其它類型","rr":"RR3","fee":"0.95%","min":3000,"max":100000,"no":"00971976B"},
+    {"name":"兆豐豐台灣基金-TISA類型","org":"兆豐投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.5%","min":1000,"max":0,"no":"10341837B"},
+    {"name":"安聯四季回報債券組合基金-R類型(累積)-新臺幣","org":"安聯投信","cls":"R","type":"組合型","rr":"RR3","fee":"0.80%","min":3000,"max":100000,"no":"10350645E","warn":"本基金有相當比重之投資包含高風險非投資等級債券基金"},
+    {"name":"安聯四季成長組合基金-R類型-新臺幣","org":"安聯投信","cls":"R","type":"組合型","rr":"RR4","fee":"1.00%","min":3000,"max":100000,"no":"38552137D"},
+    {"name":"安聯四季成長組合基金-TISA類型-新臺幣","org":"安聯投信","cls":"TISA","type":"組合型","rr":"RR4","fee":"0.60%","min":1000,"max":0,"no":"38552137E"},
+    {"name":"安聯四季雙收入息組合基金-R類型(累積)-新臺幣","org":"安聯投信","cls":"R","type":"組合型","rr":"RR3","fee":"1.00%","min":3000,"max":100000,"no":"38481149G","warn":"本基金並無保證收益及配息"},
+    {"name":"安聯全球股票多元投資風格基金-R類型-新臺幣","org":"安聯投信","cls":"R","type":"股票型","rr":"RR3","fee":"1.00%","min":3000,"max":100000,"no":"48937267B"},
+    {"name":"貝萊德享退休系列2050目標日期組合基金-R類型","org":"貝萊德投信","cls":"R","type":"組合型","rr":"RR3","fee":"0.5%","min":3000,"max":100000,"no":"72963320B"},
+    {"name":"施羅德台灣樂活中小基金-TISA類型","org":"施羅德投信","cls":"TISA","type":"股票型","rr":"RR5","fee":"0.85%","min":1000,"max":0,"no":"48948834D"},
+    {"name":"施羅德全週期成長多重資產基金(新台幣) - TISA類型","org":"施羅德投信","cls":"TISA","type":"多重資產型","rr":"RR3","fee":"0.85%","min":1000,"max":0,"no":"88114823F","warn":"本基金有相當比重投資於非投資等級之高風險債券"},
+    {"name":"國泰小龍基金-新台幣R","org":"國泰投信","cls":"R","type":"股票型","rr":"RR4","fee":"1.00%","min":3000,"max":100000,"no":"01031874C"},
+    {"name":"國泰台灣高股息傘型基金之台灣高股息基金-新台幣TISA","org":"國泰投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"","min":1000,"max":0,"no":"88090934C","feeFull":"TISA 類型受益權單位，按該類型淨資產價值每年百分之○‧六○（0.60%）之比率，逐日累計計算，並自該類型首次銷售日起每曆月給付乙次。"},
+    {"name":"國泰收益傘型基金之全球多重收益平衡基金-新台幣R(不配息)","org":"國泰投信","cls":"R","type":"其它類型","rr":"RR3","fee":"1%","min":3000,"max":100000,"no":"38582842I","warn":"本基金有相當比重投資於非投資等級之高風險債券"},
+    {"name":"國泰幸福階梯傘型基金之全球積極組合基金-新台幣R(不配息)","org":"國泰投信","cls":"R","type":"組合型","rr":"RR4","fee":"0.90%","min":3000,"max":100000,"no":"48681504E"},
+    {"name":"國泰泰享退系列2029目標日期組合基金-新台幣R","org":"國泰投信","cls":"R","type":"組合型","rr":"RR3","fee":"","min":3000,"max":100000,"no":"76312518D","feeFull":"自成立日起至2024年12月31日止，按本基金淨資產價值每年0.54％計算；自2025年1月1日起，按本基金淨資產價值每年0.45％計算"},
+    {"name":"國泰泰享退系列2039目標日期組合基金-新台幣R","org":"國泰投信","cls":"R","type":"組合型","rr":"RR4","fee":"","min":3000,"max":100000,"no":"76312593D","riskFull":"自成立日起~2029/12/31RR4，2030/1/1~2039/12/31RR3，2040/1/1~2044/12/31RR3，2045/1/1~RR2","feeFull":"自成立日起至2024/12/31 止，0.72%；自2025/1/1 起至2029/12/31止，0.63%；自2030/1/1 起至2034/12/31止，0.54%；自2035/1/1 起~(到期後~+15年)，0.45%"},
+    {"name":"國泰泰享退系列2049目標日期組合基金-新台幣R","org":"國泰投信","cls":"R","type":"組合型","rr":"RR4","fee":"","min":3000,"max":100000,"no":"76312524D","riskFull":"自成立日起至2039/12/31止：RR4；自2040/1/1起至2054/12/31止：RR3；自2055/1/1起：RR2。","feeFull":"自成立日起~2024/12/31：按該類型淨資產價值每年0.9%計算；2025/1/1~2029/12/31：按該類型淨資產價值每年0.81%計算；2030/1/1~2034/12/31：按該類型淨資產價值每年0.72%計算；2035/1/1~2039/12/31：按該類型淨資產價值每年0.63%計算；2040/1/1~2044/12/31：按該類型淨資產價值每年0.54%計算；2045/1/1~：按該類型淨資產價值每年0.45%計算"},
+    {"name":"國泰泰享退系列2049目標日期組合基金-新台幣TISA","org":"國泰投信","cls":"TISA","type":"組合型","rr":"RR4","fee":"","min":1000,"max":0,"no":"76312524E","riskFull":"自成立日起至2039/12/31止：RR4；自2040/1/1起至2054/12/31止：RR3；自2055/1/1起：RR2。","feeFull":"自首次銷售日起~2029/12/31：按該類型淨資產價值每年0.6%計算；2030/1/1~2034/12/31：按該類型淨資產價值每年0.55%計算；2035/1/1~2039/12/31：按該類型淨資產價值每年0.5%計算；2040/1/1~2044/12/31：按該類型淨資產價值每年0.45%計算；2045/1/1~：按該類型淨資產價值每年0.4%計算"},
+    {"name":"國泰豐益債券組合基金-新台幣R(不配息)","org":"國泰投信","cls":"R","type":"組合型","rr":"RR3","fee":"0.90%","min":3000,"max":100000,"no":"25681952C"},
+    {"name":"第一金小型精選基金-TISA類型","org":"第一金投信","cls":"TISA","type":"股票型","rr":"RR5","fee":"0.75%","min":1000,"max":30000,"no":"73989002B"},
+    {"name":"第一金中概平衡基金-TISA類型","org":"第一金投信","cls":"TISA","type":"其它類型","rr":"RR3","fee":"0.75%","min":1000,"max":30000,"no":"99353151B"},
+    {"name":"第一金台灣核心戰略建設基金-新臺幣-TISA類型","org":"第一金投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.75%","min":1000,"max":30000,"no":"88271077E"},
+    {"name":"第一金全球大趨勢基金-新臺幣-TISA類型","org":"第一金投信","cls":"TISA","type":"股票型","rr":"RR3","fee":"0.75%","min":1000,"max":30000,"no":"10338642D"},
+    {"name":"第一金美國100大企業債券基金-新臺幣-TISA類型","org":"第一金投信","cls":"TISA","type":"其它類型","rr":"RR2","fee":"0.75%","min":1000,"max":30000,"no":"76305220K","warn":"本基金有一定比重得投資於非投資等級之高風險債券"},
+    {"name":"第一金創新趨勢基金-TISA類型","org":"第一金投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.75%","min":1000,"max":30000,"no":"26202396C"},
+    {"name":"統一大滿貫基金-TISA類型","org":"統一投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.60%","min":1000,"max":10000,"no":"17605622C"},
+    {"name":"統一台灣動力基金-TISA類型","org":"統一投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.50%","min":1000,"max":10000,"no":"48934304B"},
+    {"name":"統一全球動態多重資產基金-TISA類型","org":"統一投信","cls":"TISA","type":"多重資產型","rr":"RR4","fee":"0.70%","min":1000,"max":10000,"no":"42539805G","warn":"基金有相當比重投資於非投資等級之高風險債券"},
+    {"name":"統一統信基金-TISA類型","org":"統一投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.5%","min":1000,"max":10000,"no":"77537493B"},
+    {"name":"統一經建基金-TISA類型","org":"統一投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.60%","min":1000,"max":10000,"no":"81581724C"},
+    {"name":"野村台灣高股息基金-TISA類型","org":"野村投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.60%","min":1000,"max":0,"no":"99973878D","warn":"本基金並無保證收益"},
+    {"name":"野村平衡基金-TISA類型","org":"野村投信","cls":"TISA","type":"其它類型","rr":"RR4","fee":"0.60%","min":1000,"max":0,"no":"17602250B"},
+    {"name":"野村多元收益多重資產基金-TISA類型新臺幣計價","org":"野村投信","cls":"TISA","type":"多重資產型","rr":"RR3","fee":"0.60%","min":1000,"max":0,"no":"42391084M","warn":"本基金有相當比重投資於非投資等級之高風險債券且並無保證收益"},
+    {"name":"野村優質基金-TISA類型新臺幣計價","org":"野村投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.60%","min":1000,"max":0,"no":"19330754C"},
+    {"name":"野村鴻運基金-TISA類型","org":"野村投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.6%","min":1000,"max":0,"no":"00968493B"},
+    {"name":"凱基台灣精五門基金-新臺幣TISA","org":"凱基投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.6%","min":1000,"max":0,"no":"25612029B"},
+    {"name":"凱基未來世代關鍵收息多重資產基金-新臺幣TISA(累積)","org":"凱基投信","cls":"TISA","type":"多重資產型","rr":"RR4","fee":"0.99%","min":1000,"max":0,"no":"88134692Q"},
+    {"name":"富邦AI智能新趨勢多重資產型基金-TISA類型(新台幣)","org":"富邦投信","cls":"TISA","type":"多重資產型","rr":"RR4","fee":"0.60%","min":1000,"max":0,"no":"73712293G","warn":"本基金有相當比重投資於非投資等級之高風險債券"},
+    {"name":"富邦上選基金(TISA類型)","org":"富邦投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.60%","min":1000,"max":0,"no":"81584975D"},
+    {"name":"富邦台灣永續成長股息基金-TISA類型","org":"富邦投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.60%","min":1000,"max":0,"no":"88175551B"},
+    {"name":"富邦台灣高股息基金-TISA類型","org":"富邦投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.60%","min":1000,"max":0,"no":"88095396C","warn":"本基金並無保證收益及配息"},
+    {"name":"富邦全球投資等級債券基金-R類型(新台幣)","org":"富邦投信","cls":"R","type":"其它類型","rr":"RR2","fee":"0.50%","min":3000,"max":100000,"no":"26275812G"},
+    {"name":"富邦新台商基金-TISA類型","org":"富邦投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.60%","min":1000,"max":0,"no":"94991068B"},
+    {"name":"富邦精銳中小基金-TISA類型","org":"富邦投信","cls":"TISA","type":"股票型","rr":"RR5","fee":"0.60%","min":1000,"max":0,"no":"20089755B"},
+    {"name":"富達台灣成長基金TISA股累積型新臺幣計價級別","org":"富達投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.50%","min":1000,"max":0,"no":"13984165B"},
+    {"name":"富蘭克林華美多重資產收益基金-新臺幣TISA","org":"富蘭克林華美投信","cls":"TISA","type":"多重資產型","rr":"RR3","fee":"1.00%","min":1000,"max":0,"no":"42392226M","warn":"本基金有相當比重投資於非投資等級之高風險債券"},
+    {"name":"富蘭克林華美亞太平衡基金-新台幣TISA","org":"富蘭克林華美投信","cls":"TISA","type":"其它類型","rr":"RR4","fee":"1.00%","min":1000,"max":0,"no":"42407614F","warn":"本基金有相當比重投資於非投資等級之高風險債券"},
+    {"name":"富蘭克林華美坦伯頓全球股票組合基金-R類型","org":"富蘭克林華美投信","cls":"R","type":"組合型","rr":"RR4","fee":"0.7%","min":3000,"max":100000,"no":"48858299B"},
+    {"name":"富蘭克林華美退休傘型之目標2027組合基金-新台幣R類型","org":"富蘭克林華美投信","cls":"R","type":"組合型","rr":"RR3","fee":"0.4%","min":3000,"max":100000,"no":"42539713C","riskFull":"1.自成立日起至2027年12月31日止為RR3。2.自2028年1月1日起為RR2。"},
+    {"name":"富蘭克林華美退休傘型之目標2037組合基金-新台幣R類型","org":"富蘭克林華美投信","cls":"R","type":"組合型","rr":"RR4","fee":"0.5%","min":3000,"max":100000,"no":"42539729C","riskFull":"1.自成立日起至2027年12月31日止為RR4。2.自2028年1月1日起至2037年12月31日止為RR3。3.自2038年1月1日起為RR2。"},
+    {"name":"富蘭克林華美退休傘型之目標2047組合基金-新台幣R類型","org":"富蘭克林華美投信","cls":"R","type":"組合型","rr":"RR4","fee":"0.6%","min":3000,"max":100000,"no":"42539734C","riskFull":"1.自成立日起至2027年12月31日止為RR4。2.自2028年1月1日起至2037年12月31日止為RR4。3.自2038年1月1日起至2047年12月31日止為RR3。4.自2048年1月1日起為RR2。"},
+    {"name":"富蘭克林華美第一富基金-TISA類型","org":"富蘭克林華美投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"1.00%","min":1000,"max":0,"no":"15733973B"},
+    {"name":"復華全方位基金TISA類型","org":"復華投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.80%","min":1000,"max":30000,"no":"21759676B"},
+    {"name":"景順潛力基金TISA類型新台幣","org":"景順投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.6%","min":1000,"max":0,"no":"92019786B"},
+    {"name":"華南永昌永昌基金(TISA)","org":"華南永昌投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.5%","min":1000,"max":0,"no":"00973762B"},
+    {"name":"華南永昌多重資產入息平衡基金(TISA)","org":"華南永昌投信","cls":"TISA","type":"其它類型","rr":"RR4","fee":"0.5%","min":1000,"max":0,"no":"38618790E"},
+    {"name":"匯豐台灣精典基金-台幣不配息TISA類型","org":"滙豐投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.60%","min":1000,"max":100000,"no":"73987671B"},
+    {"name":"匯豐龍鳳基金-R類型","org":"滙豐投信","cls":"R","type":"股票型","rr":"RR4","fee":"0.80%","min":3000,"max":100000,"no":"01031298C"},
+    {"name":"群益全民安穩樂退組合基金R(累積型－新臺幣)","org":"群益投信","cls":"R","type":"組合型","rr":"RR2","fee":"0.6%","min":3000,"max":0,"no":"76317197H","riskFull":"RR2中"},
+    {"name":"群益全民成長樂退組合基金R(累積型－新臺幣)","org":"群益投信","cls":"R","type":"組合型","rr":"RR4","fee":"0.8%","min":3000,"max":0,"no":"76317128H","riskFull":"RR4高","warn":"本基金有相當比重投資於持有非投資等級高風險債券之基金"},
+    {"name":"群益全民成長樂退組合基金TISA(累積型－新臺幣)","org":"群益投信","cls":"TISA","type":"組合型","rr":"RR4","fee":"0.5%","min":1000,"max":30000,"no":"76317128I","riskFull":"RR4高","warn":"本基金有相當比重投資於持有非投資等級高風險債券之基金"},
+    {"name":"群益全民優質樂退組合基金R(累積型-新臺幣)","org":"群益投信","cls":"R","type":"組合型","rr":"RR3","fee":"0.7%","min":3000,"max":0,"no":"76317231H","riskFull":"RR3中高","warn":"本基金有相當比重投資於持有非投資等級高風險債券之基金"},
+    {"name":"群益馬拉松基金TISA類型","org":"群益投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.5%","min":1000,"max":30000,"no":"97984293D","riskFull":"RR4高"},
+    {"name":"路博邁收益成長多重資產基金R累積(新臺幣)","org":"路博邁投信","cls":"R","type":"多重資產型","rr":"RR3","fee":"1%","min":3000,"max":100000,"no":"73667086U","warn":"本基金得投資於非投資等級之高風險債券"},
+    {"name":"摩根環球股票收益基金-R類型(新臺幣)","org":"摩根投信","cls":"R","type":"股票型","rr":"RR3","fee":"1.00%","min":3000,"max":100000,"no":"42381001E","riskFull":"RR3中度風險"},
+    {"name":"聯博大利基金-TISA類型(新台幣)","org":"聯博投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"1.00%","min":1000,"max":0,"no":"97997635B"},
+    {"name":"瀚亞外銷基金TISA類型-新台幣","org":"瀚亞投信","cls":"TISA","type":"股票型","rr":"RR4","fee":"0.60%","min":1000,"max":30000,"no":"92012572B"}
+  ];
+  var START_BALANCE = 128450;
+  /* 每月系統上限 NT$100,000（6 位數）；基金每月上限更低者照基金。餘額不足不在設定階段擋，維持扣款失敗突發事件 */
+  var AMOUNT_MAX_DIGITS = 6;
+  var MONTHLY_SYSTEM_CAP = 100000;
+  var state = { fund:null, amount:1000, day:6, risk:[null,null,null], riskDone:false, balanceShown:false,
+                agreed:false, setupDone:false, submitted:false, recommended:5000, contractNo:"",
+                preAmount:0, preAmountTooLong:false, amountTooLong:false,
+                preChannel:false, pickDone:false, statementReady:false, statementViewed:false,
+                lineDone:false, homeVisited:false, trustDone:false, trustAgreed:false, kycRR:0, kycType:"",
+                fundConfirmed:false, balance:START_BALANCE, debitCount:0, units:0,
+                firstDate:null, nextDate:null, lastDate:null, simDate:null, lastNav:0, lastUnits:0,
+                invested:0, navChange:0, holdings:[], holdingsReturn:"home",
+                smsViewed:false, gmailPending:false,
+                cycleStage:"idle", reminderViewed:false, cycleDebited:false };
+  function rrNum(rr){ return parseInt(String(rr).replace("RR",""),10) || 0; }
+  function kycPass(){ return state.kycRR > 0 && !!state.fund && rrNum(state.fund.rr) <= state.kycRR; }
+  function precheckDone(){
+    return !!state.fund && state.preAmount >= state.fund.min && state.preChannel &&
+      !amountLimitError(state.preAmount, state.fund, state.preAmountTooLong);
+  }
+  var currentScreen = "line";
+
+  function $(s,r){ return (r||document).querySelector(s); }
+  function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+  /* 金額與單位共用格式：千分位、固定小數，永遠不出現科學記號 */
+  function fmt(n){
+    n = Number(n);
+    if(!isFinite(n)) n = 0;
+    return new Intl.NumberFormat("zh-TW", { maximumFractionDigits:0 }).format(n);
+  }
+  function fmtUnits(n){
+    n = Number(n);
+    if(!isFinite(n)) n = 0;
+    return new Intl.NumberFormat("zh-TW",
+      { minimumFractionDigits:4, maximumFractionDigits:4 }).format(n);
+  }
+  /* 數字過長時縮小字級（配合 CSS overflow-wrap:anywhere 換行，不衝出卡片） */
+  function numClass(text){
+    var t = String(text).replace(/<[^>]*>/g, "");
+    if(!/^[NT$\d,.\s/-]+$/.test(t)) return "";
+    if(t.length > 22) return " num-xlong";
+    if(t.length > 14) return " num-long";
+    return "";
+  }
+  function fitNumeric(el){
+    el.classList.remove("num-long", "num-xlong");
+    var c = numClass(el.textContent).trim();
+    if(c) el.classList.add(c);
+  }
+  /* 每月金額上限：系統上限 NT$100,000，基金上限更低者照基金（不檢查帳戶餘額） */
+  function monthlyCap(fund){
+    return (fund && fund.max && fund.max < MONTHLY_SYSTEM_CAP)
+      ? fund.max : MONTHLY_SYSTEM_CAP;
+  }
+  function amountLimitError(v, fund, tooLong){
+    if(tooLong)
+      return "每月扣款金額最多輸入 " + AMOUNT_MAX_DIGITS + " 位數，請重新輸入";
+    var cap = monthlyCap(fund);
+    if(v > cap)
+      return (fund && fund.max)
+        ? "申購金額不得超過每月扣款上限 NT$" + fmt(cap)
+        : "申購金額不得超過每月扣款上限（依系統上限 NT$100,000）";
+    return "";
+  }
+  /* 讀取金額欄位：只留數字、限制位數；貼上超長數字截斷並標記為不通過，
+     直到使用者改成限制位數內才解除，避免超長金額被截成看似可通過的金額 */
+  function readAmountInput(el){
+    var digits = el.value.replace(/[^0-9]/g, "");
+    var tooLong = digits.length > AMOUNT_MAX_DIGITS;
+    if(tooLong){
+      digits = digits.slice(0, AMOUNT_MAX_DIGITS);
+      el.value = digits;
+    }
+    el.classList.toggle("num-long", digits.length >= 6);
+    el.classList.remove("num-xlong");
+    return { value: parseInt(digits, 10) || 0, tooLong: tooLong };
+  }
+
+  /* clock */
+  function tick(){
+    var d=new Date(), h=d.getHours(), m=("0"+d.getMinutes()).slice(-2);
+    $("#clock").textContent = h + ":" + m;
+  }
+  tick(); setInterval(tick,30000);
+
+  /* task list */
+  function updateTasks(){
+    var done = [state.lineDone, state.homeVisited, precheckDone(), state.trustDone, kycPass(), state.agreed, state.pickDone,
+                state.setupDone, state.submitted, state.submitted, state.reminderViewed,
+                state.cycleDebited, state.smsViewed, state.statementViewed];
+    var stepOf = {line:0, home:1, precheck:2, trust:3, risk:4, terms:5, pick:6, fundDetail:6, setup:7, confirm:8, done:9, reminder:10, sms:12, email:13};
+    var cur = (currentScreen in stepOf) ? stepOf[currentScreen] : -1;
+    if(cur === -1 || done[cur]){
+      cur = done.indexOf(false);
+    }
+    $$("#taskList li").forEach(function(li, i){
+      li.classList.toggle("done", !!done[i]);
+      li.classList.toggle("current", i === cur);
+      li.querySelector(".mark").textContent = done[i] ? "✓" : String(i + 1);
+      if(i === cur) li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    });
+  }
+  function setTasksCollapsed(collapsed){
+    document.body.classList.toggle("tasks-collapsed", collapsed);
+    $("#tasksToggle").setAttribute("aria-expanded", collapsed ? "false" : "true");
+  }
+  $("#tasksHide").addEventListener("click", function(){ setTasksCollapsed(true); });
+  $("#tasksToggle").addEventListener("click", function(){ setTasksCollapsed(false); });
+  if(window.matchMedia("(max-width:680px)").matches) setTasksCollapsed(true);
+  updateTasks();
+
+  /* navigation */
+  function go(name){
+    if(name !== "line" && !state.lineDone){
+      if(currentScreen === "line") botBubble("<p>" + lineGateText() + "</p>");
+      return;
+    }
+    if(name === "risk"){
+      refreshRiskFundLine();
+      if(state.riskDone) renderRiskResult();
+    }
+    if(name === "pick") renderFunds();
+    if(name === "holdings") renderHoldings();
+    if(name === "home") state.homeVisited = true;
+    currentScreen = name;
+    $$(".screen").forEach(function(s){ s.classList.toggle("active", s.dataset.screen===name); });
+    var sc = $('.screen[data-screen="'+name+'"] .scroll');
+    if(sc) sc.scrollTop = 0;
+    updateTasks();
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target.closest("[data-go]");
+    if(!t) return;
+    if(t.dataset.go === "holdings" && currentScreen !== "holdings")
+      state.holdingsReturn = currentScreen;
+    go(t.dataset.go);
+  });
+  $("#holdingsBack").addEventListener("click", function(){
+    go(state.submitted && state.holdingsReturn === "done" ? "done"
+       : (state.holdingsReturn && state.holdingsReturn !== "line" ? state.holdingsReturn : "home"));
+  });
+
+  /* balance mask */
+  function updateBalanceUI(){
+    $$("[data-balance]").forEach(function(el){
+      el.textContent = state.balanceShown ? fmt(state.balance) : "••••••";
+      fitNumeric(el);
+    });
+  }
+  document.addEventListener("click", function(e){
+    if(!e.target.closest("[data-eye]")) return;
+    state.balanceShown = !state.balanceShown;
+    updateBalanceUI();
+  });
+
+  /* fund tabs */
+  function showFundTab(name){
+    $$("[data-tab]").forEach(function(t){ t.classList.toggle("on", t.dataset.tab===name); });
+    $$("[data-pane]").forEach(function(p){ p.hidden = p.dataset.pane !== name; });
+    $("#fundCta").style.display = name==="tisa" ? "" : "none";
+  }
+  $$("[data-tab]").forEach(function(tab){
+    tab.addEventListener("click", function(){ showFundTab(tab.dataset.tab); });
+  });
+  $("#homeTisaBtn").addEventListener("click", function(){
+    showFundTab("tisa");
+    go("fund");
+  });
+
+/* ---------- 聊天室官方帳號 ---------- */
+  var LINE_TOPICS = [
+    { id:"what", label:"什麼是 TISA", q:"什麼是 TISA？",
+      title:"什麼是 TISA",
+      body:"<p>TISA 是「臺灣個人投資儲蓄帳戶」，以定期定額方式投資 TISA 級別與退休準備平台 R 級別基金。</p><p>申購免手續費、經理費較低，首次扣款成功後連續扣款 24 個月。</p>" },
+    { id:"apply", label:"申購條件辦理", q:"申購條件與辦理方式？",
+      title:"申購條件與辦理",
+      body:"<p>限自然人申購，本國居民及因工作、婚姻、生活長居臺灣的外籍人士皆可。</p><p>請先向銀行、證券商或基金銷售平台開立 TISA 帳戶，再以定期定額方式申購；不接受單筆申購。</p>" },
+    { id:"amount", label:"每月金額與 24 月規則", q:"每月金額與 24 個月規則？",
+      title:"每月金額與 24 個月規則",
+      body:"<p>每月最低扣款：TISA 級別 NT$1,000、R 級別 NT$3,000；每月依系統上限 NT$100,000，基金上限更低者照基金規定。</p><p>首次扣款成功後應連續扣款 24 個月。未滿 24 個月終止、贖回或扣款失敗者，6 個月內不得就同一基金級別新增定期定額。</p>" },
+    { id:"funds", label:"可買基金", q:"可以買哪些基金？",
+      title:"可買基金",
+      body:"<p>目前可申購 TISA 級別 67 檔、R 級別 33 檔，共 100 檔（集保 TISA 帳戶查詢平台，2026/12/29）。</p>",
+      links:[["集保 TISA 基金查詢","https://tisa.tdcc.com.tw/home/bas101"]] },
+    { id:"fee", label:"費用", q:"費用有哪些？",
+      title:"費用",
+      body:"<p>申購免手續費。</p><p>基金經理費依各基金公開說明書規定，經理費低於1%（含）以下，申購前請詳閱公開說明書。</p>",
+      links:[["公開資訊觀測站","https://mops.twse.com.tw/"]] },
+    { id:"where", label:"去哪查條件", q:"去哪裡查詢申購條件？",
+      title:"查詢管道",
+      body:"<p>申購條件與基金資料可透過以下管道查詢：</p>",
+      links:[["集保 TISA 帳戶查詢平台","https://tisa.tdcc.com.tw/home/bas101"],
+             ["銷售機構查詢","https://tisa.tdcc.com.tw/home/bas201"],
+             ["公開資訊觀測站","https://mops.twse.com.tw/"]] }
+  ];
+  var lineAsked = {};
+  function lineGateText(){
+    var left = LINE_TOPICS.filter(function(t){ return !lineAsked[t.id]; }).length;
+    return "還有 " + left + " 項尚未查看，請先點選下方項目了解後，再開始申購。";
+  }
+  function lineScrollBottom(){
+    var el = $("#lineChat");
+    el.scrollTop = el.scrollHeight;
+  }
+  function botBubble(html){
+    var d = document.createElement("div");
+    d.className = "msg";
+    d.innerHTML = '<span class="avatar">樹</span><div class="bubble">' + html + "</div>";
+    $("#lineChat").appendChild(d);
+    lineScrollBottom();
+  }
+  function meBubble(text){
+    var d = document.createElement("div");
+    d.className = "msg me";
+    d.innerHTML = '<div class="bubble"></div>';
+    d.querySelector(".bubble").textContent = text;
+    $("#lineChat").appendChild(d);
+    lineScrollBottom();
+  }
+  function markLineMenus(){
+    LINE_TOPICS.forEach(function(t){
+      $$('[data-topic="' + t.id + '"]').forEach(function(b){
+        b.classList.toggle("done", !!lineAsked[t.id]);
+        var small = b.querySelector("small");
+        if(small) small.textContent = lineAsked[t.id] ? "已查看 ✓" : "";
+      });
+    });
+  }
+  function askTopic(t){
+    meBubble(t.q);
+    var links = "";
+    if(t.links){
+      links = '<div class="card-links">' + t.links.map(function(l){
+        return '<a href="' + l[1] + '" target="_blank" rel="noopener">' + l[0] + "<span>›</span></a>";
+      }).join("") + "</div>";
+    }
+    botBubble("<h4>" + t.title + "</h4>" + t.body + links);
+    lineAsked[t.id] = true;
+    markLineMenus();
+  }
+  function renderLine(){
+    lineAsked = {};
+    $("#lineChat").innerHTML = "";
+    var qr = $("#quickReplies"), rm = $("#richMenu");
+    qr.innerHTML = ""; rm.innerHTML = "";
+    LINE_TOPICS.forEach(function(t){
+      var chip = document.createElement("button");
+      chip.type = "button"; chip.dataset.topic = t.id; chip.textContent = t.label;
+      chip.addEventListener("click", function(){ askTopic(t); });
+      qr.appendChild(chip);
+      var cell = document.createElement("button");
+      cell.type = "button"; cell.dataset.topic = t.id;
+      cell.innerHTML = t.label + "<small></small>";
+      cell.addEventListener("click", function(){ askTopic(t); });
+      rm.appendChild(cell);
+    });
+    /* 無銀行首頁直跳按鈕：走完 6 項點「開始申購」才進入 */
+    var start = document.createElement("button");
+    start.type = "button"; start.className = "start"; start.textContent = "開始申購";
+    start.addEventListener("click", function(){
+      var left = LINE_TOPICS.filter(function(t){ return !lineAsked[t.id]; }).length;
+      if(left > 0){
+        botBubble("<p>" + lineGateText() + "</p>");
+        return;
+      }
+      state.lineDone = true;
+      updateTasks();
+      go("home");
+    });
+    rm.appendChild(start);
+    botBubble("<p>您好，這裡是大樹銀行。</p><p>想了解 TISA，請點選下方項目；確認後點「開始申購」即可辦理。</p>");
+  }
+  renderLine();
+
+  /* risk */
+  $$(".q").forEach(function(q){
+    var qi = +q.dataset.q;
+    $$(".opts button", q).forEach(function(b){
+      b.addEventListener("click", function(){
+        $$(".opts button", q).forEach(function(x){ x.classList.toggle("on", x===b); });
+        state.risk[qi] = +b.dataset.v;
+        $("#riskBtn").disabled = state.risk.indexOf(null) !== -1;
+      });
+    });
+  });
+  function refreshRiskFundLine(){
+    $("#riskFundLine").textContent = state.fund
+      ? "請依您的實際情況作答。所選基金風險等級為 " + state.fund.rr + "，評估結果須達 " + state.fund.rr + " 以上才能申購。"
+      : "請依您的實際情況作答。";
+  }
+  function renderRiskResult(){
+    var pass = kycPass();
+    $("#riskType").textContent = state.kycType;
+    $("#riskRR").textContent = "RR" + state.kycRR;
+    $("#riskRec").textContent = "NT$ " + fmt(state.recommended);
+    $("#riskCompare").innerHTML = state.fund ? kv([
+      ["所選基金", esc(state.fund.name)],
+      ["基金風險等級", state.fund.rr],
+      ["您的評估結果", state.kycType + " RR" + state.kycRR],
+      ["申購資格", pass ? "符合" : "不符合", pass]
+    ]) : "";
+    var msg = $("#riskBlockMsg");
+    if(state.fund && !pass){
+      msg.textContent = "您的風險屬性為" + state.kycType + "（RR" + state.kycRR + "），未達所選基金的 " +
+        state.fund.rr + "，無法申購此基金。您可以改選風險等級較低的基金，或重新評估。";
+      msg.classList.add("show");
+      $("#riskBtn").textContent = "改選低風險基金";
+    } else {
+      msg.textContent = "";
+      msg.classList.remove("show");
+      $("#riskBtn").textContent = "繼續";
+    }
+    $("#riskRedoBtn").hidden = false;
+  }
+  function redoRisk(){
+    state.risk = [null,null,null];
+    state.riskDone = false;
+    state.kycRR = 0;
+    state.kycType = "";
+    $$(".q .opts button").forEach(function(x){ x.classList.remove("on"); });
+    $("#riskForm").hidden = false;
+    $("#riskResult").hidden = true;
+    var rb = $("#riskBtn"); rb.textContent = "查看結果"; rb.disabled = true;
+    $("#riskRedoBtn").hidden = true;
+    $("#riskBlockMsg").classList.remove("show");
+    $("#riskBlockMsg").textContent = "";
+    $("#riskRedoBtn").hidden = true;
+    refreshRiskFundLine();
+    updateTasks();
+    go("risk");
+  }
+  $("#riskRedoBtn").addEventListener("click", redoRisk);
+  $("#riskBtn").addEventListener("click", function(){
+    if(!state.riskDone){
+      var sum = state.risk.reduce(function(a,b){return a+b;},0);
+      var desc;
+      if(sum<=4){ state.kycType="保守型"; state.kycRR=2; desc="重視本金安全，可接受小幅波動。"; state.recommended = 3000; }
+      else if(sum<=7){ state.kycType="穩健型"; state.kycRR=3; desc="可接受中度波動，追求長期穩健成長。"; state.recommended = 5000; }
+      else if(sum===8){ state.kycType="成長型"; state.kycRR=4; desc="可接受較大波動，追求長期資本成長。"; state.recommended = 10000; }
+      else { state.kycType="積極型"; state.kycRR=5; desc="可接受大幅波動，追求長期資本成長。"; state.recommended = 10000; }
+      $("#riskDesc").textContent = desc;
+      state.riskDone = true;
+      renderRiskResult();
+      $("#riskForm").hidden = true;
+      $("#riskResult").hidden = false;
+      updateTasks();
+    } else if(kycPass()) {
+      go("terms");
+    } else {
+      go("pick");
+    }
+  });
+
+  /* terms */
+  $("#agreeBtn").addEventListener("click", function(){
+    var on = this.classList.toggle("on");
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+    $("#termsBtn").disabled = !on;
+    state.agreed = on;
+    updateTasks();
+  });
+  $("#termsBtn").addEventListener("click", function(){
+    if(state.fund && kycPass()) enterSetup();
+    else go("pick");
+  });
+
+  /* fund list + precheck */
+  var list = $("#fundList");
+  var preList = $("#preFundList");
+  function feeText(f){ return f.fee ? f.fee + "／年" : "詳見詳細"; }
+  function maxText(f){
+    return (f && f.max) ? "NT$" + fmt(monthlyCap(f)) : "依系統上限 NT$100,000";
+  }
+  function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+  var orgSel = $("#filterOrg");
+  FUNDS.map(function(f){ return f.org; }).filter(function(v,i,a){ return a.indexOf(v)===i; })
+    .sort().forEach(function(org){
+      var o = document.createElement("option"); o.value = org; o.textContent = org;
+      orgSel.appendChild(o);
+    });
+
+  function setFund(f){
+    state.fund = f;
+    $$(".fund", list).forEach(function(x){
+      x.classList.toggle("on", FUNDS[+x.dataset.i] === f);
+    });
+    $$(".pre-fund", preList).forEach(function(x){
+      x.classList.toggle("on", FUNDS[+x.dataset.i] === f);
+    });
+    var over = state.kycRR > 0 && rrNum(f.rr) > state.kycRR;
+    $("#pickBtn").disabled = over;
+    var sel = $("#preSelected");
+    sel.textContent = f.name;
+    sel.classList.add("show");
+    $("#detailName").textContent = f.name;
+    $("#detailSub").textContent = f.org + " · " + f.cls + " 級別 · " + f.type + " · 風險等級 " + f.rr;
+    $("#detailKv").innerHTML = kv([
+      ["投信", f.org],
+      ["級別", f.cls + " 級別"],
+      ["基金類型", f.type],
+      ["風險等級", f.riskFull || f.rr],
+      ["經理費", f.feeFull || (f.fee + "／年")],
+      ["最低扣款", "NT$" + fmt(f.min)],
+      ["每月上限", maxText(f)],
+      ["申購方式", "僅定期定額"],
+      ["連續扣款", "24 個月"],
+      ["申購手續費", "NT$ 0"],
+      ["計價幣別", "新台幣"]
+    ]);
+    var warn = $("#detailWarn");
+    if(over){
+      warn.hidden = false;
+      warn.textContent = "此基金風險等級為 " + f.rr + "，高於您的評估結果 " + state.kycType +
+        "（RR" + state.kycRR + "），無法申購。請改選風險等級較低的基金，或重新評估。";
+    } else {
+      warn.hidden = !f.warn;
+      var warnText = f.warn || "";
+      if(warnText.indexOf("配息") !== -1){
+        warnText = (f.cls === "TISA"
+          ? "TISA 級別不配息；以下配息相關警語適用於其他級別："
+          : f.cls + " 級別配息情形依公開說明書；") + warnText;
+      }
+      warn.textContent = warnText;
+    }
+    $("#detailBtn").disabled = over;
+    $("#detailPickBtn").hidden = !over;
+    $("#detailRedoBtn").hidden = !over;
+    $("#detailFundclear").href =
+      "https://www.fundclear.com.tw/fund-basic-info?site=onshore&key=" + f.no;
+    updatePrecheck();
+  }
+
+  function renderFunds(){
+    var q = $("#fundSearch").value.trim();
+    var org = orgSel.value, cls = $("#filterCls").value, rr = $("#filterRr").value;
+    list.innerHTML = "";
+    var shown = 0;
+    FUNDS.forEach(function(f,i){
+      if(q && f.name.indexOf(q) === -1) return;
+      if(org && f.org !== org) return;
+      if(cls && f.cls !== cls) return;
+      if(rr && f.rr !== rr) return;
+      shown++;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "fund" + (state.fund === f ? " on" : ""); b.dataset.i = i;
+      b.innerHTML =
+        '<span class="top"><h3><span class="cls' + (f.cls === "R" ? " r" : "") + '">' + f.cls + '</span>' +
+        esc(f.name) + '</h3><span class="rr' + (f.rr === "RR2" || f.rr === "RR3" ? " low" : "") + '">' + f.rr + '</span></span>' +
+        '<div class="meta">' + esc(f.org) + ' · ' + f.type + ' · 風險等級 <b>' + f.rr + '</b> · 經理費 <b>' + feeText(f) + '</b><br>' +
+        '最低 <b>NT$' + fmt(f.min) + '</b> · 每月上限 <b>' + maxText(f) + '</b> · 僅定期定額' +
+        (state.kycRR > 0 && rrNum(f.rr) > state.kycRR
+          ? '<span class="over">風險等級高於您的評估結果 RR' + state.kycRR + '，無法申購</span>' : "") +
+        '</div>';
+      b.addEventListener("click", function(){ setFund(f); go("fundDetail"); });
+      list.appendChild(b);
+    });
+    $("#fundCount").textContent = "顯示 " + shown + " 檔";
+    $("#fundEmpty").style.display = shown ? "none" : "block";
+    if(state.fund) $("#pickBtn").disabled = state.kycRR > 0 && rrNum(state.fund.rr) > state.kycRR;
+  }
+  ["fundSearch"].forEach(function(id){
+    $("#" + id).addEventListener("input", renderFunds);
+  });
+  [orgSel, $("#filterCls"), $("#filterRr")].forEach(function(el){
+    el.addEventListener("change", renderFunds);
+  });
+  renderFunds();
+
+  function renderPreFunds(){
+    var q = $("#preSearch").value.trim();
+    preList.innerHTML = "";
+    var shown = 0;
+    FUNDS.forEach(function(f,i){
+      if(q && f.name.indexOf(q) === -1) return;
+      shown++;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "pre-fund" + (state.fund === f ? " on" : ""); b.dataset.i = i;
+      b.innerHTML = esc(f.name) + "<span>" + esc(f.org) + " · " + f.cls + " 級別 · " + f.type +
+        " · " + f.rr + " · 最低 NT$" + fmt(f.min) + " · 每月上限 " + maxText(f) + "</span>";
+      b.addEventListener("click", function(){ setFund(f); });
+      preList.appendChild(b);
+    });
+    $("#preCount").textContent = "顯示 " + shown + " 檔";
+    if(!shown) preList.innerHTML = '<p class="empty" style="display:block;padding:20px 0">查無符合的基金</p>';
+  }
+  $("#preSearch").addEventListener("input", renderPreFunds);
+  renderPreFunds();
+
+  function markPreItem(id, done){
+    var el = $(id);
+    el.classList.toggle("done", done);
+    el.querySelector(".mark").textContent = done ? "✓" : el.querySelector(".mark").dataset.n;
+    el.querySelector(".state").textContent = done ? "已完成" : "未完成";
+  }
+  ["#preItemAmount","#preItemFund","#preItemChannel"].forEach(function(id, i){
+    $(id).querySelector(".mark").dataset.n = String(i + 1);
+  });
+  function updatePrecheck(){
+    var minAmt = state.fund ? state.fund.min : 1000;
+    var err = "";
+    if(state.preAmountTooLong){
+      err = amountLimitError(state.preAmount, state.fund, true);
+    } else if(preAmountEl.value.trim() !== "" && state.preAmount < minAmt){
+      err = state.fund
+        ? "所選為 " + state.fund.cls + " 級別，每月扣款金額最低為 NT$" + fmt(minAmt)
+        : "每月扣款金額最低依級別：TISA 級別 NT$1,000、R 級別 NT$3,000";
+    } else {
+      err = amountLimitError(state.preAmount, state.fund, false);
+    }
+    $("#preAmountBox").classList.toggle("err", !!err);
+    var errEl = $("#preAmountError");
+    errEl.textContent = err;
+    errEl.classList.toggle("show", !!err);
+    var sel = $("#preSelected");
+    if(state.fund){
+      var underMin = preAmountEl.value.trim() !== "" && state.preAmount < state.fund.min;
+      sel.textContent = state.fund.name + (underMin
+        ? "（" + state.fund.cls + " 級別最低 NT$" + fmt(state.fund.min) +
+          "，目前金額 NT$" + fmt(state.preAmount) + " 不足，請修改每月扣款金額）"
+        : "");
+      sel.style.color = underMin ? "#d92d20" : "";
+    }
+    markPreItem("#preItemAmount", state.preAmount >= minAmt && !err);
+    markPreItem("#preItemFund", !!state.fund);
+    markPreItem("#preItemChannel", state.preChannel);
+    $("#preBtn").disabled = !precheckDone();
+    updateTasks();
+  }
+  var preAmountEl = $("#preAmount");
+  preAmountEl.addEventListener("input", function(){
+    var r = readAmountInput(preAmountEl);
+    state.preAmount = r.value;
+    state.preAmountTooLong = r.tooLong;
+    updatePrecheck();
+  });
+  preAmountEl.addEventListener("blur", function(){
+    if(state.preAmountTooLong) return;
+    preAmountEl.value = state.preAmount ? fmt(state.preAmount) : "";
+    preAmountEl.classList.toggle("num-long", state.preAmount >= 100000);
+  });
+  $("#preChannelBtn").addEventListener("click", function(){
+    var on = this.classList.toggle("on");
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+    state.preChannel = on;
+    updatePrecheck();
+  });
+  $("#preBtn").addEventListener("click", function(){
+    if(!precheckDone()) return;
+    refreshRiskFundLine();
+    go(state.trustDone ? "risk" : "trust");
+  });
+
+  /* trust account (default: never bought a fund) */
+  $("#trustAgreeBtn").addEventListener("click", function(){
+    var on = this.classList.toggle("on");
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+    state.trustAgreed = on;
+    $("#trustBtn").disabled = !on;
+  });
+  $("#trustBtn").addEventListener("click", function(){
+    if(state.trustDone){
+      refreshRiskFundLine();
+      go("risk");
+      return;
+    }
+    if(!state.trustAgreed) return;
+    state.trustDone = true;
+    $("#trustForm").hidden = true;
+    $("#trustSuccess").hidden = false;
+    this.textContent = "繼續填寫風險評估";
+    this.disabled = false;
+    updateTasks();
+  });
+  updatePrecheck();
+
+  function enterSetup(){
+    if(!state.fund) return;
+    if(state.kycRR > 0 && rrNum(state.fund.rr) > state.kycRR){ go("fundDetail"); return; }
+    state.pickDone = true;
+    if(!state.agreed){
+      state.fundConfirmed = true;
+      updateTasks();
+      go("terms");
+      return;
+    }
+    $("#setupFund").innerHTML = esc(state.fund.name) +
+      "<span>" + state.fund.cls + " 定期定額 · " + state.fund.rr + " · 最低 NT$" + fmt(state.fund.min) +
+      " · 每月上限 " + maxText(state.fund) + "</span>";
+    var carry = state.preAmount > 0 ? state.preAmount : state.recommended;
+    state.amountTooLong = false;
+    amountEl.value = fmt(carry);
+    amountEl.classList.toggle("num-long", carry >= 100000);
+    validateSetupAmount();
+    $$("#amountChips button").forEach(function(c){
+      c.classList.toggle("on", +c.dataset.amt === carry);
+    });
+    $("#amountCompare").innerHTML = state.preAmount > 0
+      ? "沿用開始前確認金額 <b>NT$ " + fmt(state.preAmount) + "</b>，可直接修改 · 推薦金額 <b>NT$ " + fmt(state.recommended) + "</b>"
+      : "推薦金額 <b>NT$ " + fmt(state.recommended) + "</b>";
+    updateTasks();
+    go("setup");
+  }
+  $("#detailBtn").addEventListener("click", enterSetup);
+  $("#pickBtn").addEventListener("click", enterSetup);
+  $("#detailPickBtn").addEventListener("click", function(){ renderFunds(); go("pick"); });
+  $("#detailRedoBtn").addEventListener("click", redoRisk);
+
+  /* setup */
+  var amountEl = $("#amount");
+  function parseAmount(){
+    var digits = amountEl.value.replace(/[^0-9]/g,"").slice(0, AMOUNT_MAX_DIGITS);
+    return parseInt(digits,10) || 0;
+  }
+  function clearError(){
+    $("#amountBox").classList.remove("err");
+    $("#amountError").classList.remove("show");
+  }
+  function setupAmountError(v, forSubmit){
+    var minAmt = state.fund ? state.fund.min : 1000;
+    if(state.amountTooLong) return amountLimitError(v, state.fund, true);
+    if(v < minAmt && (forSubmit || amountEl.value.trim() !== ""))
+      return "申購金額最低為 NT$" + fmt(minAmt);
+    return amountLimitError(v, state.fund, false);
+  }
+  function validateSetupAmount(){
+    if(amountEl.value.replace(/[^0-9]/g,"").length > AMOUNT_MAX_DIGITS){
+      var r = readAmountInput(amountEl);
+      state.amountTooLong = r.tooLong;
+    }
+    var err = setupAmountError(parseAmount(), false);
+    $("#amountBox").classList.toggle("err", !!err);
+    var errEl = $("#amountError");
+    errEl.textContent = err;
+    errEl.classList.toggle("show", !!err);
+    return err;
+  }
+  amountEl.addEventListener("input", function(){
+    var r = readAmountInput(amountEl);
+    state.amountTooLong = r.tooLong;
+    state.preAmount = r.value;
+    state.preAmountTooLong = r.tooLong;
+    preAmountEl.value = r.value ? fmt(r.value) : "";
+    updatePrecheck();
+    $$("#amountChips button").forEach(function(c){
+      c.classList.toggle("on", +c.dataset.amt === r.value && !r.tooLong);
+    });
+    validateSetupAmount();
+  });
+  amountEl.addEventListener("blur", function(){
+    if(state.amountTooLong) return;
+    var v = parseAmount();
+    amountEl.value = v ? fmt(v) : "";
+    amountEl.classList.toggle("num-long", v >= 100000);
+  });
+  $$("#amountChips button").forEach(function(c){
+    c.addEventListener("click", function(){
+      state.amountTooLong = false;
+      state.preAmount = +c.dataset.amt;
+      state.preAmountTooLong = false;
+      preAmountEl.value = fmt(state.preAmount);
+      updatePrecheck();
+      amountEl.value = fmt(+c.dataset.amt);
+      amountEl.classList.remove("num-long", "num-xlong");
+      validateSetupAmount();
+      $$("#amountChips button").forEach(function(x){ x.classList.toggle("on", x===c); });
+    });
+  });
+  $$("#dayChips button").forEach(function(c){
+    c.addEventListener("click", function(){
+      state.day = +c.dataset.day;
+      $$("#dayChips button").forEach(function(x){ x.classList.toggle("on", x===c); });
+    });
+  });
+
+  function firstDebit(day){
+    var now = new Date();
+    var d = new Date(now.getFullYear(), now.getMonth(), day);
+    if(d <= now) d = new Date(now.getFullYear(), now.getMonth()+1, day);
+    return d;
+  }
+  function dateStr(d){
+    return d.getFullYear() + "/" + ("0"+(d.getMonth()+1)).slice(-2) + "/" + ("0"+d.getDate()).slice(-2);
+  }
+  function kv(rows){
+    return rows.map(function(r){
+      return '<div class="row"><span class="k">'+r[0]+'</span><span class="v'+
+        (r[2]==="red" ? " red" : r[2] ? " green" : "")+
+        numClass(r[1])+'">'+r[1]+'</span></div>';
+    }).join("");
+  }
+
+  $("#setupBtn").addEventListener("click", function(){
+    var r = readAmountInput(amountEl);
+    if(r.tooLong) state.amountTooLong = true;
+    var v = r.value;
+    var err = setupAmountError(v, true);
+    if(err){
+      $("#amountError").textContent = err;
+      $("#amountBox").classList.add("err");
+      $("#amountError").classList.add("show");
+      amountEl.focus();
+      return;
+    }
+    clearError();
+    state.setupDone = true;
+    state.amount = v;
+    amountEl.value = fmt(v);
+    var first = firstDebit(state.day);
+    var end = new Date(first.getFullYear(), first.getMonth() + 23, state.day);
+    $("#confirmKv").innerHTML = kv([
+      ["申購基金", state.fund.name],
+      ["申購方式", state.fund.cls + " 定期定額"],
+      ["每月扣款金額", "NT$ " + fmt(v), true],
+      ["扣款日期", "每月 " + state.day + " 日"],
+      ["首次扣款日", dateStr(first)],
+      ["結束日期", dateStr(end) + "（第 24 期）"],
+      ["24 期總額", "NT$ " + fmt(v * 24), true],
+      ["扣款帳戶", "台幣存款 ****1234"],
+      ["申購手續費", "NT$ 0"],
+      ["連續扣款", "24 個月"]
+    ]);
+    go("confirm");
+  });
+
+  function renderDone(){
+    var rows = [
+      ["申購基金", esc(state.fund.name)],
+      ["每月扣款金額", "NT$ " + fmt(state.amount), true],
+      ["扣款日期", "每月 " + state.day + " 日"],
+      ["首次扣款日", dateStr(state.firstDate)],
+      ["扣款帳戶", "台幣存款 ****1234"],
+      ["信託帳戶", "特定金錢信託 ****5678"]
+    ];
+    if(state.debitCount > 0){
+      rows.push(["扣款進度", state.debitCount + " / 24 期", true]);
+      rows.push(["下次扣款日", state.debitCount >= 24 ? "已完成 24 期" : dateStr(state.nextDate)]);
+    }
+    $("#doneKv").innerHTML = kv(rows);
+    $("#debitCount").textContent = String(state.debitCount);
+    $("#debitRatio").textContent = state.debitCount + " / 24";
+    $("#debitBar").style.width = (100 * state.debitCount / 24) + "%";
+    $("#firstDebitCap").textContent = state.debitCount > 0
+      ? "最近扣款 " + dateStr(state.lastDate)
+      : "首次扣款 " + dateStr(state.firstDate);
+    $("#holdUnits").textContent = fmtUnits(state.units);
+    fitNumeric($("#holdUnits"));
+    var value = Math.round(state.units * (state.lastNav || 0));
+    $("#holdValue").textContent = "NT$ " + fmt(value);
+    fitNumeric($("#holdValue"));
+    $("#homeFundSub").textContent = state.fund.name;
+    $("#homeFundVal").textContent = "NT$ " + fmt(value);
+    fitNumeric($("#homeFundVal"));
+    $("#mineText").innerHTML = esc(state.fund.name) +
+      '<span class="sub">每月 NT$ ' + fmt(state.amount) + " · 已扣款 " + state.debitCount +
+      " / 24 期 · 持有 " + fmtUnits(state.units) + " 單位</span>";
+    $("#mineContractBtn").hidden = false;
+    var ff = $("#ffBtn");
+    if(state.debitCount >= 24){
+      ff.textContent = "已完成 24 期扣款";
+      ff.disabled = true;
+    } else if(state.cycleStage === "reminded"){
+      ff.disabled = false;
+      ff.textContent = (state.debitCount === 0 ? "快轉至首次扣款日（" : "快轉至扣款日（") +
+        dateStr(state.nextDate) + "）";
+    } else {
+      ff.disabled = false;
+      ff.textContent = (state.debitCount === 0 ? "快轉至首次扣款日前兩天（" : "快轉至扣款日前兩天（") +
+        dateStr(reminderDate()) + "）";
+    }
+    updateReminderUI();
+    renderHoldings();
+  }
+
+  /* confirm -> done */
+  $("#confirmBtn").addEventListener("click", function(){
+    if(amountLimitError(state.amount, state.fund, state.amountTooLong)){
+      validateSetupAmount();
+      go("setup");
+      return;
+    }
+    state.submitted = true;
+    state.debitCount = 0;
+    state.units = 0;
+    state.invested = 0;
+    state.lastUnits = 0;
+    state.navChange = 0;
+    state.holdings = [];
+    var now = new Date(), first = firstDebit(state.day);
+    /* 模擬今天：現在模擬淨值以基準價起步，快轉每跳一天漲跌一次 */
+    state.simDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    state.lastNav = baseNav(state.fund);
+    var no = "TISA" + now.getFullYear() +
+      ("0"+(now.getMonth()+1)).slice(-2) + ("0"+now.getDate()).slice(-2) +
+      ("0000" + Math.floor(Math.random()*10000)).slice(-4);
+    state.contractNo = no;
+    state.firstDate = first;
+    state.nextDate = first;
+    state.cycleStage = "idle";
+    state.reminderViewed = false;
+    state.cycleDebited = false;
+    state.smsViewed = false;
+    state.statementViewed = false;
+    $("#contractNo").textContent = "契約編號 " + no;
+    $("#eventBox").hidden = false;
+    renderDone();
+    go("done");
+  });
+
+
+
+  /* ---------- 時間快轉：扣款、簡訊、對帳單 ---------- */
+  var notifTimers = [];
+  function later(fn, ms){ notifTimers.push(setTimeout(fn, ms)); }
+  /* 模擬淨值：申購當天以基金名稱推得的基準價起步，
+     快轉每前進一天隨機漲跌一次（±4% 內，漲機率 65%、跌機率 35%） */
+  function baseNav(f){
+    var h = 0;
+    for(var i = 0; i < f.name.length; i++) h = (h * 31 + f.name.charCodeAt(i)) % 100000;
+    return (100000 + (h * 37) % 400000) / 10000;
+  }
+  function nextSimNav(){
+    var prev = state.lastNav > 0 ? state.lastNav : baseNav(state.fund);
+    var sign = Math.random() < 0.65 ? 1 : -1;
+    var change = sign * Math.random() * 0.04;
+    var nav = Math.round(prev * (1 + change) * 10000) / 10000;
+    if(sign > 0 && nav <= prev) nav = Math.round((prev + 0.0001) * 10000) / 10000;
+    if(sign < 0 && nav >= prev) nav = Math.round((prev - 0.0001) * 10000) / 10000;
+    if(nav <= 0) nav = Math.round(prev * 0.96 * 10000) / 10000;
+    state.navChange = nav / prev - 1;
+    return nav;
+  }
+  /* 快轉至目標日：每跳一天模擬淨值漲跌一次，市值／損益由 renderDone 重算 */
+  function advanceSimTo(target){
+    if(!target || !state.fund) return;
+    var end = new Date(target.getFullYear(), target.getMonth(), target.getDate());
+    if(!state.simDate){ state.simDate = end; return; }
+    var days = Math.round((end - state.simDate) / 86400000);
+    for(var i = 0; i < days; i++) state.lastNav = nextSimNav();
+    if(days > 0) state.simDate = end;
+  }
+  function fmtSigned(n){
+    if(n > 0) return "+NT$ " + fmt(n);
+    if(n < 0) return "-NT$ " + fmt(-n);
+    return "NT$ 0";
+  }
+  function fmtPct(r){
+    var v = Math.round(r * 10000) / 100;
+    return (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+  }
+  /* 基金庫存頁：扣款後由 renderDone 一併呼叫，自動更新 */
+  function renderHoldings(){
+    var body = $("#holdingsBody");
+    if(!body) return;
+    if(!state.submitted || !state.fund){
+      body.innerHTML =
+        '<div class="hold-empty"><b>尚未申購基金</b>' +
+        '<span>完成定期定額申購並扣款後，<br>持有單位、平均成本淨值、市值與損益會顯示在這裡。</span></div>';
+      return;
+    }
+    var value = Math.round(state.units * (state.lastNav || 0));
+    var pnl = value - state.invested;
+    var rate = state.invested > 0 ? pnl / state.invested : 0;
+    var pnlCls = pnl > 0 ? "up" : (pnl < 0 ? "down" : "");
+    var chgCls = state.navChange > 0 ? "chg-up" : (state.navChange < 0 ? "chg-down" : "");
+    /* 平均成本淨值＝累計投入 ÷ 持有單位，與現在模擬淨值對照 */
+    var avgCost = state.units > 0 ? state.invested / state.units : 0;
+    var costDiff = avgCost > 0 && state.lastNav > 0 ? state.lastNav / avgCost - 1 : 0;
+    var costCls = costDiff > 0 ? "chg-up" : (costDiff < 0 ? "chg-down" : "");
+    var html =
+      '<div class="hold-hero">' +
+        '<div class="hold-fund">' + esc(state.fund.name) + '</div>' +
+        '<div class="cap">市值（模擬淨值計算）</div>' +
+        '<div class="mv"><small>NT$</small> ' + fmt(value) + '</div>' +
+        '<div class="pnl ' + pnlCls + '">損益 ' + fmtSigned(pnl) +
+          (state.invested > 0 ? '（' + fmtPct(rate) + '）' : '') + '</div>' +
+      '</div>' +
+      '<h2 class="sect">庫存明細</h2><div class="kv">' +
+        '<div class="row"><span class="k">基金名稱</span><span class="v">' + esc(state.fund.name) + '</span></div>' +
+        '<div class="row"><span class="k">現在模擬淨值</span><span class="v">' +
+          (state.lastNav > 0
+            ? fmtUnits(state.lastNav) + '<span class="sim-tag">模擬</span> <span class="' + chgCls + '">當日 ' + fmtPct(state.navChange) + '</span>'
+            : '尚未扣款') + '</span></div>' +
+        '<div class="row"><span class="k">平均成本淨值</span><span class="v">' +
+          (state.debitCount > 0 && avgCost > 0
+            ? fmtUnits(avgCost) + '<span class="sim-tag">模擬</span> <span class="' + costCls + '">現在 ' + fmtPct(costDiff) + '</span>'
+            : '尚未扣款') + '</span></div>' +
+        '<div class="row"><span class="k">持有單位</span><span class="v">' + fmtUnits(state.units) + '</span></div>' +
+        '<div class="row"><span class="k">累計投入</span><span class="v">NT$ ' + fmt(state.invested) + '</span></div>' +
+        '<div class="row"><span class="k">市值</span><span class="v">NT$ ' + fmt(value) + '</span></div>' +
+        '<div class="row"><span class="k">損益</span><span class="v ' +
+          (pnl > 0 ? "red" : (pnl < 0 ? "green" : "")) + '">' + fmtSigned(pnl) +
+          (state.invested > 0 ? '（' + fmtPct(rate) + '）' : '') + '</span></div>' +
+        '<div class="row"><span class="k">已扣款期數</span><span class="v">' + state.debitCount + ' / 24 期</span></div>' +
+      '</div>';
+    if(state.holdings.length){
+      html += '<h2 class="sect">每期扣款紀錄</h2><div class="card">';
+      state.holdings.slice().reverse().forEach(function(r){
+        var c = r.change > 0 ? "chg-up" : (r.change < 0 ? "chg-down" : "");
+        /* 成交淨值與現在模擬淨值對照：現在較成交漲跌 */
+        var vsNow = r.nav > 0 && state.lastNav > 0 ? state.lastNav / r.nav - 1 : 0;
+        var vc = vsNow > 0 ? "chg-up" : (vsNow < 0 ? "chg-down" : "");
+        html += '<div class="line"><span class="grow">第 ' + r.period + ' 期 · ' + r.date +
+          '<span class="sub">扣款 NT$ ' + fmt(r.amount) + ' ÷ 成交淨值（模擬） ' + fmtUnits(r.nav) +
+          ' <span class="' + c + '">當日 ' + fmtPct(r.change) + '</span></span>' +
+          '<span class="sub">現在模擬淨值 ' + fmtUnits(state.lastNav) +
+          ' · 較成交 <span class="' + vc + '">' + fmtPct(vsNow) + '</span></span></span>' +
+          '<span class="val">+' + fmtUnits(r.units) + ' 單位</span></div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<p class="hold-note">尚未扣款，快轉至扣款日後庫存會自動更新。</p>';
+    }
+    body.innerHTML = html;
+  }
+  function reminderDate(){
+    if(!state.nextDate) return new Date();
+    return new Date(state.nextDate.getFullYear(), state.nextDate.getMonth(),
+      state.nextDate.getDate() - 2);
+  }
+  function updateReminderUI(){
+    var show = state.submitted && state.cycleStage === "reminded" && state.debitCount < 24;
+    $("#homeReminder").hidden = !show;
+    $("#reminderBtn").hidden = !show;
+    if(show){
+      var short = state.balance < state.amount;
+      var sub = $("#homeReminderSub");
+      sub.textContent = dateStr(state.nextDate) + " 扣款 NT$ " + fmt(state.amount) +
+        (short ? " · 餘額不足" : "");
+      sub.classList.toggle("red", short);
+    } else {
+      $("#reminderNotif").classList.remove("show");
+    }
+  }
+  function renderReminder(){
+    var period = state.debitCount + 1;
+    var short = state.balance < state.amount;
+    var mark = $("#reminderMark");
+    mark.classList.toggle("warn", short);
+    mark.innerHTML = short ? "!" :
+      '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
+    $("#reminderLead").textContent = short
+      ? "帳戶餘額不足，請於扣款日前存入足夠金額。"
+      : "將於 " + dateStr(state.nextDate) + " 自動扣款，請確認扣款帳戶餘額充足。";
+    $("#reminderKv").innerHTML = kv([
+      ["申購基金", esc(state.fund.name)],
+      ["扣款金額", "NT$ " + fmt(state.amount), true],
+      ["扣款日期", dateStr(state.nextDate)],
+      ["扣款期別", "第 " + period + " / 24 期"],
+      ["扣款帳戶", "台幣存款 ****1234"],
+      ["帳戶餘額", "NT$ " + fmt(state.balance), short ? "red" : true]
+    ]);
+    var warn = $("#reminderWarn");
+    if(short){
+      warn.textContent = "餘額不足，還差 NT$ " + fmt(state.amount - state.balance) +
+        "，請於 " + dateStr(state.nextDate) + " 前存入。";
+      warn.classList.add("show");
+    } else {
+      warn.textContent = "";
+      warn.classList.remove("show");
+    }
+    $("#reminderFfBtn").textContent =
+      (state.debitCount === 0 ? "快轉至首次扣款日（" : "快轉至扣款日（") +
+      dateStr(state.nextDate) + "）";
+    $("#reminderNotifBody").textContent = "「" + state.fund.name + "」將於 " +
+      dateStr(state.nextDate) + " 扣款 NT$ " + fmt(state.amount) + "，請確認帳戶餘額。";
+  }
+  /* 第一段：快轉至扣款日前兩天，跳大樹銀行扣款提醒；每月先提醒，當期任務重新重置 */
+  function fastForwardToReminder(){
+    if(!state.submitted || !state.fund || state.debitCount >= 24) return;
+    if(state.cycleStage === "reminded"){ openReminder(); return; }
+    advanceSimTo(reminderDate());
+    state.cycleStage = "reminded";
+    state.reminderViewed = false;
+    state.cycleDebited = false;
+    state.smsViewed = false;
+    state.statementViewed = false;
+    state.statementReady = false;
+    state.gmailPending = false;
+    $("#smsBtn").hidden = true;
+    $("#statementBtn").hidden = true;
+    $("#notif").classList.remove("show");
+    $("#gmailNotif").classList.remove("show");
+    $("#smsNotif").classList.remove("show");
+    renderReminder();
+    renderDone();
+    var st = $("#eventStatus");
+    st.textContent = dateStr(reminderDate()) + " · 扣款日前兩天";
+    st.classList.remove("err");
+    st.classList.add("show");
+    updateTasks();
+    $("#reminderNotif").classList.add("show");
+  }
+  function openReminder(){
+    if(!state.submitted || !state.fund || state.cycleStage !== "reminded") return;
+    $("#reminderNotif").classList.remove("show");
+    renderReminder();
+    state.reminderViewed = true;
+    updateTasks();
+    go("reminder");
+  }
+  /* 第二段：快轉至扣款日，扣款後跳簡訊，再跳郵件對帳單 */
+  function fastForward(){
+    if(!state.submitted || !state.fund || state.debitCount >= 24) return;
+    if(state.cycleStage !== "reminded"){ fastForwardToReminder(); return; }
+    /* 跳到扣款日：逐日漲跌後，當天淨值即成交淨值 */
+    advanceSimTo(state.nextDate);
+    var st = $("#eventStatus");
+    if(state.balance < state.amount){
+      renderDone();
+      st.textContent = "扣款帳戶餘額不足，本期扣款未成功。";
+      st.classList.add("err");
+      st.classList.add("show");
+      updateTasks();
+      go("done");
+      return;
+    }
+    state.cycleStage = "idle";
+    state.cycleDebited = true;
+    $("#reminderNotif").classList.remove("show");
+    state.debitCount += 1;
+    state.lastDate = state.nextDate;
+    state.nextDate = new Date(state.lastDate.getFullYear(), state.lastDate.getMonth() + 1, state.day);
+    state.balance -= state.amount;
+    state.lastUnits = state.amount / state.lastNav;
+    state.units += state.lastUnits;
+    state.invested += state.amount;
+    state.holdings.push({ period: state.debitCount, date: dateStr(state.lastDate),
+      amount: state.amount, nav: state.lastNav, change: state.navChange,
+      units: state.lastUnits });
+    state.statementReady = true;
+    state.gmailPending = true;
+    updateBalanceUI();
+    renderDone();
+    st.textContent = dateStr(state.lastDate) + " · 第 " + state.debitCount + " 期扣款成功 NT$ " +
+      fmt(state.amount) + "，進度 " + state.debitCount + " / 24 期。";
+    st.classList.remove("err");
+    st.classList.add("show");
+    $("#smsBtn").hidden = false;
+    $("#statementBtn").hidden = false;
+    $("#notif").classList.remove("show");
+    $("#gmailNotif").classList.remove("show");
+    $("#smsDate").textContent = dateStr(state.lastDate) + " 上午 9:41";
+    $("#smsBubble").innerHTML =
+      "【大樹銀行】您申購之「<b>" + esc(state.fund.name) + "</b>」定期定額第 " + state.debitCount +
+      " 期扣款成功，扣款金額 <b>NT$ " + fmt(state.amount) + "</b>，扣款帳戶 ****1234，" +
+      "扣款後餘額 <b>NT$ " + fmt(state.balance) + "</b>。契約編號 " + state.contractNo +
+      "，進度 " + state.debitCount + " / 24 期。";
+    $("#smsNotifBody").textContent = "定期定額扣款成功 NT$ " + fmt(state.amount) +
+      "，餘額 NT$ " + fmt(state.balance);
+    $("#mailDate").textContent = dateStr(state.lastDate);
+    $("#mailLead").textContent = "您的 TISA 定期定額第 " + state.debitCount + " 期扣款已成功，申購明細如下。";
+    $("#mailKv").innerHTML = kv([
+      ["申購基金", esc(state.fund.name)],
+      ["契約編號", state.contractNo],
+      ["扣款金額", "NT$ " + fmt(state.amount), true],
+      ["扣款日期", dateStr(state.lastDate)],
+      ["成交淨值（模擬）", fmtUnits(state.lastNav)],
+      ["申購單位數", fmtUnits(state.lastUnits)],
+      ["累計持有單位", fmtUnits(state.units)],
+      ["扣款進度", state.debitCount + " / 24 期", true],
+      ["下次扣款日", state.debitCount >= 24 ? "已完成 24 期" : dateStr(state.nextDate)]
+    ]);
+    updateTasks();
+    go("done");
+    later(function(){
+      if(state.submitted) $("#smsNotif").classList.add("show");
+    }, 600);
+  }
+  $("#ffBtn").addEventListener("click", fastForward);
+  $("#reminderNotif").addEventListener("click", openReminder);
+  $("#homeReminder").addEventListener("click", openReminder);
+  $("#reminderBtn").addEventListener("click", openReminder);
+  $("#reminderFfBtn").addEventListener("click", fastForward);
+  $("#reminderAccountBtn").addEventListener("click", function(){
+    state.balanceShown = true;
+    updateBalanceUI();
+    go("home");
+  });
+  function openSms(){
+    if(!state.statementReady) return;
+    $("#smsNotif").classList.remove("show");
+    state.smsViewed = true;
+    updateTasks();
+    go("sms");
+    if(state.gmailPending){
+      later(function(){
+        if(state.submitted && state.gmailPending) $("#gmailNotif").classList.add("show");
+      }, 1400);
+    }
+  }
+  $("#smsNotif").addEventListener("click", openSms);
+  $("#smsBtn").addEventListener("click", openSms);
+  $("#smsAccountBtn").addEventListener("click", function(){
+    state.balanceShown = true;
+    updateBalanceUI();
+    go("home");
+  });
+  function openStatement(){
+    if(!state.statementReady) return;
+    $("#gmailNotif").classList.remove("show");
+    state.gmailPending = false;
+    state.statementViewed = true;
+    updateTasks();
+    go("email");
+  }
+  $("#gmailNotif").addEventListener("click", openStatement);
+  $("#statementBtn").addEventListener("click", openStatement);
+
+  /* ---------- 突發狀況 ---------- */
+  var EVENTS = {
+    fail: {
+      title: "扣款失敗通知",
+      steps: ["查看扣款失敗通知", "確認扣款帳戶", "重新約定扣款帳戶", "確認補扣安排"],
+      doneText: "扣款失敗已處理：扣款帳戶已重新約定，將於次一營業日補扣。"
+    },
+    missing: {
+      title: "申購結果查詢",
+      steps: ["查看我的基金", "查看申購契約", "確認首次扣款日", "確認申購結果顯示時間"],
+      doneText: "已確認：申購契約有效，第一筆結果將於首次扣款成功後顯示。"
+    }
+  };
+  var evState = { active:null, step:0, handled:{fail:false, missing:false} };
+
+  function renderEventSteps(){
+    var ol = $("#eventSteps");
+    ol.innerHTML = "";
+    if(!evState.active) return;
+    EVENTS[evState.active].steps.forEach(function(label, i){
+      var li = document.createElement("li");
+      var done = i < evState.step;
+      li.className = done ? "done" : (i === evState.step ? "current" : "");
+      li.innerHTML = '<span class="mark">' + (done ? "✓" : String(i + 1)) + "</span>" + label;
+      if(i === evState.step) li.setAttribute("aria-current", "step");
+      ol.appendChild(li);
+    });
+  }
+  function eventScreen(head, sub, rows, btnText){
+    $("#eventTitle").textContent = EVENTS[evState.active].title;
+    $("#eventBody").innerHTML =
+      '<div class="warn-head"><div class="mark2">!</div><h2>' + head + "</h2><p>" + sub + "</p></div>" +
+      '<div class="kv">' + kv(rows) + "</div>";
+    $("#eventBtn").textContent = btnText;
+    go("event");
+  }
+  function finishEvent(){
+    var key = evState.active;
+    evState.step = EVENTS[key].steps.length;
+    evState.handled[key] = true;
+    renderEventSteps();
+    (key === "fail" ? $("#evFailBtn") : $("#evMissingBtn")).disabled = true;
+    var st = $("#eventStatus");
+    st.textContent = EVENTS[key].doneText;
+    st.classList.remove("err");
+    st.classList.add("show");
+    if(key === "missing") restoreMine();
+    evState.active = null;
+    go("done");
+  }
+  function restoreMine(){
+    if(!state.fund) return;
+    var first = firstDebit(state.day);
+    $("#mineText").innerHTML = state.fund.name +
+      '<span class="sub">每月 NT$ ' + fmt(state.amount) + ' · 首次扣款 ' + dateStr(first) + "</span>";
+    $("#mineContractBtn").hidden = !state.submitted;
+  }
+  function showTab(name){
+    $$("[data-tab]").forEach(function(t){ t.classList.toggle("on", t.dataset.tab === name); });
+    $$("[data-pane]").forEach(function(p){ p.hidden = p.dataset.pane !== name; });
+    $("#fundCta").style.display = name === "tisa" ? "" : "none";
+  }
+
+  $("#evFailBtn").addEventListener("click", function(){
+    if(evState.handled.fail || !state.submitted) return;
+    evState.active = "fail"; evState.step = 0;
+    renderEventSteps();
+    $("#notifBody").textContent = "您的 TISA 定期定額 NT$ " + fmt(state.amount) +
+      " 扣款未成功，請點此查看。";
+    if(window.innerWidth <= 680) setTasksCollapsed(true);
+    $("#gmailNotif").classList.remove("show");
+    $("#smsNotif").classList.remove("show");
+    $("#reminderNotif").classList.remove("show");
+    go("home");
+    $("#notif").classList.add("show");
+  });
+  $("#notif").addEventListener("click", function(){
+    this.classList.remove("show");
+    if(evState.active !== "fail") return;
+    evState.step = 1; renderEventSteps();
+    eventScreen("定期定額扣款失敗", "約定扣款帳戶未生效，本期扣款未成功。", [
+      ["申購基金", state.fund.name],
+      ["扣款金額", "NT$ " + fmt(state.amount), true],
+      ["扣款帳戶", "台幣存款 ****1234"],
+      ["帳戶狀態", "約定帳戶未生效"]
+    ], "確認扣款帳戶");
+  });
+
+  $("#evMissingBtn").addEventListener("click", function(){
+    if(evState.handled.missing || !state.submitted) return;
+    evState.active = "missing"; evState.step = 1;
+    renderEventSteps();
+    $("#mineText").innerHTML = "尚無申購結果" +
+      '<span class="sub">查無第一筆申購紀錄</span>';
+    $("#mineContractBtn").hidden = false;
+    if(window.innerWidth <= 680) setTasksCollapsed(true);
+    $("#reminderNotif").classList.remove("show");
+    showTab("mine");
+    go("fund");
+  });
+  $("#mineContractBtn").addEventListener("click", function(){
+    if(evState.active !== "missing"){
+      if(state.submitted) go("done");
+      return;
+    }
+    evState.step = 2; renderEventSteps();
+    var first = firstDebit(state.day);
+    eventScreen("申購契約有效", "契約已成立，尚未到首次扣款日。", [
+      ["契約編號", state.contractNo],
+      ["申購基金", state.fund.name],
+      ["每月扣款金額", "NT$ " + fmt(state.amount), true],
+      ["首次扣款日", dateStr(first)]
+    ], "確認首次扣款日");
+  });
+
+  $("#eventBtn").addEventListener("click", function(){
+    if(!evState.active) { go("done"); return; }
+    if(evState.active === "fail"){
+      if(evState.step === 1){
+        evState.step = 2; renderEventSteps();
+        eventScreen("重新約定扣款帳戶", "請確認以下帳戶為 TISA 定期定額扣款帳戶。", [
+          ["扣款帳戶", "台幣存款 ****1234"],
+          ["每月扣款金額", "NT$ " + fmt(state.amount), true],
+          ["扣款日期", "每月 " + state.day + " 日"]
+        ], "重新約定扣款帳戶");
+      } else if(evState.step === 2){
+        evState.step = 3; renderEventSteps();
+        eventScreen("補扣安排", "扣款帳戶已重新約定生效。", [
+          ["補扣金額", "NT$ " + fmt(state.amount), true],
+          ["補扣時間", "次一營業日"],
+          ["後續扣款", "每月 " + state.day + " 日 · 共 24 期"]
+        ], "確認補扣安排");
+      } else {
+        finishEvent();
+      }
+    } else if(evState.active === "missing"){
+      if(evState.step === 2){
+        evState.step = 3; renderEventSteps();
+        var first = firstDebit(state.day);
+        eventScreen("第一筆結果顯示時間", "首次扣款成功後，申購結果將顯示於我的基金。", [
+          ["首次扣款日", dateStr(first)],
+          ["結果顯示", "扣款成功後次一營業日"],
+          ["持有單位", "扣款前為 0.0000"]
+        ], "確認");
+      } else {
+        finishEvent();
+      }
+    }
+  });
+
+  /* restart */
+  $("#restartBtn").addEventListener("click", function(){
+    state.fund = null;
+    state.risk = [null,null,null];
+    state.riskDone = false;
+    state.agreed = false;
+    state.setupDone = false;
+    state.submitted = false;
+    state.recommended = 5000;
+    state.contractNo = "";
+    state.preAmount = 0;
+    state.preAmountTooLong = false;
+    state.amountTooLong = false;
+    state.preChannel = false;
+    state.pickDone = false;
+    state.statementReady = false;
+    state.statementViewed = false;
+    state.lineDone = false;
+    state.homeVisited = false;
+    state.trustDone = false;
+    state.trustAgreed = false;
+    state.kycRR = 0;
+    state.kycType = "";
+    state.fundConfirmed = false;
+    state.balance = START_BALANCE;
+    state.balanceShown = false;
+    state.debitCount = 0;
+    state.units = 0;
+    state.firstDate = null;
+    state.nextDate = null;
+    state.lastDate = null;
+    state.simDate = null;
+    state.lastNav = 0;
+    state.lastUnits = 0;
+    state.invested = 0;
+    state.navChange = 0;
+    state.holdings = [];
+    state.holdingsReturn = "home";
+    state.smsViewed = false;
+    state.gmailPending = false;
+    state.cycleStage = "idle";
+    state.reminderViewed = false;
+    state.cycleDebited = false;
+    renderLine();
+    notifTimers.forEach(clearTimeout);
+    notifTimers = [];
+    updateBalanceUI();
+    $("#gmailNotif").classList.remove("show");
+    $("#smsNotif").classList.remove("show");
+    $("#reminderNotif").classList.remove("show");
+    $("#homeReminder").hidden = true;
+    $("#reminderBtn").hidden = true;
+    $("#statementBtn").hidden = true;
+    $("#smsBtn").hidden = true;
+    var ff = $("#ffBtn"); ff.disabled = false; ff.textContent = "快轉至首次扣款日前兩天";
+    var ta = $("#trustAgreeBtn"); ta.classList.remove("on"); ta.setAttribute("aria-pressed","false");
+    $("#trustForm").hidden = false;
+    $("#trustSuccess").hidden = true;
+    var tb = $("#trustBtn"); tb.textContent = "開立信託帳戶"; tb.disabled = true;
+    $("#detailPickBtn").hidden = true;
+    $("#detailRedoBtn").hidden = true;
+    $("#detailBtn").disabled = false;
+    $("#debitCount").textContent = "0";
+    $("#debitRatio").textContent = "0 / 24";
+    $("#debitBar").style.width = "0";
+    $("#firstDebitCap").textContent = "首次扣款 —";
+    $("#holdUnits").textContent = "0.0000";
+    $("#holdValue").textContent = "NT$ 0";
+    preAmountEl.value = "";
+    preAmountEl.classList.remove("num-long", "num-xlong");
+    $("#preAmountBox").classList.remove("err");
+    $("#preAmountError").classList.remove("show");
+    $("#preSearch").value = "";
+    $("#preSelected").classList.remove("show");
+    $("#preSelected").textContent = "";
+    var pc = $("#preChannelBtn");
+    pc.classList.remove("on"); pc.setAttribute("aria-pressed", "false");
+    $("#fundSearch").value = "";
+    orgSel.value = ""; $("#filterCls").value = ""; $("#filterRr").value = "";
+    renderFunds(); renderPreFunds(); updatePrecheck();
+    evState.active = null; evState.step = 0;
+    evState.handled = {fail:false, missing:false};
+    $("#eventBox").hidden = true;
+    $("#eventSteps").innerHTML = "";
+    $("#evFailBtn").disabled = false;
+    $("#evMissingBtn").disabled = false;
+    $("#notif").classList.remove("show");
+    $("#eventStatus").classList.remove("show", "err");
+    $("#eventStatus").textContent = "";
+    $("#mineContractBtn").hidden = true;
+    $("#mineText").textContent = "尚未申購基金";
+    $("#homeFundSub").textContent = "尚未申購";
+    $("#homeFundVal").textContent = "";
+    $$(".fund", list).forEach(function(x){ x.classList.remove("on"); });
+    $("#pickBtn").disabled = true;
+    $$(".q .opts button").forEach(function(x){ x.classList.remove("on"); });
+    $("#riskForm").hidden = false;
+    $("#riskResult").hidden = true;
+    var rb = $("#riskBtn"); rb.textContent = "查看結果"; rb.disabled = true;
+    $("#riskRedoBtn").hidden = true;
+    $("#riskBlockMsg").classList.remove("show");
+    $("#riskBlockMsg").textContent = "";
+    var ag = $("#agreeBtn"); ag.classList.remove("on"); ag.setAttribute("aria-pressed","false");
+    $("#termsBtn").disabled = true;
+    amountEl.value = "1,000"; amountEl.classList.remove("num-long", "num-xlong"); clearError();
+    $$("#amountChips button").forEach(function(c){ c.classList.toggle("on", c.dataset.amt==="1000"); });
+    state.day = 6;
+    $$("#dayChips button").forEach(function(c){ c.classList.toggle("on", c.dataset.day==="6"); });
+    go("line");
+  });
+})();
+</script>
+</body>
+</html>
