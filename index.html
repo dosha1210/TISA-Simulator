@@ -514,10 +514,24 @@
     }
     .appbar{padding-top:10px;height:62px}
   }
-  @media (max-width:680px){
+  /* 手機滿版：窄螢幕、觸控裝置（大螢幕手機／橫向／桌面版網站模式的
+     約 980px 版面寬度）與矮視窗都滿版，不套桌機置中窄欄與側欄 */
+  @media (max-width:680px), (pointer:coarse) and (max-width:1024px),
+         (max-height:500px) and (max-width:1024px){
     .statusbar{display:flex}
-    .stage{width:100%;height:100vh;height:100dvh}
-    .phone{width:100%;height:100%;max-height:100dvh}
+    .stage{width:100%;max-width:100%;height:100vh;height:100dvh}
+    .phone{flex:1 1 auto;width:100%;max-width:100%;height:100%;max-height:100dvh}
+    .screen{width:100%;max-width:100%}
+    /* 蓋掉 min-width:681px 的置中窄欄內距，內容貼齊左右滿寬 */
+    .line-head{padding-left:16px;padding-right:16px}
+    .line-scroll{padding-left:14px;padding-right:14px}
+    .line-bottom{padding-left:12px;padding-right:12px}
+    .scroll{padding-left:20px;padding-right:20px}
+    .cta{padding-left:20px;padding-right:20px}
+    .appbar{padding-left:12px;padding-right:12px;padding-top:0;height:52px}
+    .tabbar{padding-left:8px;padding-right:8px}
+    .sms-head{padding-left:14px;padding-right:14px}
+    .sms-scroll{padding-left:16px;padding-right:16px}
     .tasks{position:fixed;left:0;top:0;bottom:0;z-index:95;width:100%;max-width:100%;
       height:100dvh;border-right:0;overflow-y:auto;
       padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -1458,7 +1472,15 @@
   }
   $("#tasksHide").addEventListener("click", function(){ setTasksCollapsed(true); });
   $("#tasksToggle").addEventListener("click", function(){ setTasksCollapsed(false); });
-  if(window.matchMedia("(max-width:680px)").matches) setTasksCollapsed(true);
+  var mobileMQ = window.matchMedia(
+    "(max-width:680px), (pointer:coarse) and (max-width:1024px), " +
+    "(max-height:500px) and (max-width:1024px)");
+  if(mobileMQ.matches) setTasksCollapsed(true);
+  if(mobileMQ.addEventListener){
+    mobileMQ.addEventListener("change", function(e){
+      if(e.matches) setTasksCollapsed(true);
+    });
+  }
   updateTasks();
 
   /* navigation */
