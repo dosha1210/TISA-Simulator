@@ -545,10 +545,9 @@
     <li data-step="10"><span class="mark">11</span>快轉至扣款日</li>
     <li data-step="11"><span class="mark">12</span>查看簡訊</li>
     <li data-step="12"><span class="mark">13</span>查看對帳單</li>
-    <li data-step="13" hidden><span class="mark">14</span>申購同一檔被拒（換別檔可以）</li>
-    <li data-step="14" hidden><span class="mark">15</span>快轉6個月</li>
-    <li data-step="15" hidden><span class="mark">16</span>模擬補款</li>
-    <li data-step="16" hidden><span class="mark">17</span>重新申購</li>
+    <li data-step="13" hidden><span class="mark">14</span>模擬補款</li>
+    <li data-step="14" hidden><span class="mark">15</span>原契約下期繼續扣款</li>
+    <li data-step="15" hidden><span class="mark">16</span>快轉6個月（限制解除）</li>
   </ol>
   <div class="event-box" id="eventBox" hidden>
     <h3>突發狀況 · 獨立情境演練</h3>
@@ -903,7 +902,7 @@
           <li>每筆扣款金額最低依基金級別：TISA 級別 NT$1,000、R 級別 NT$3,000；每月依系統上限 NT$100,000，基金上限更低者照基金，免申購手續費。</li>
           <li>基金經理費低於1%（含）以下，以新台幣計價。TISA 級別不配息；R 級別配息情形依各基金公開說明書，配息相關警語適用於 R 級別等其他級別。</li>
           <li>首次扣款成功後，應連續扣款 24 個月。</li>
-          <li>未滿 24 個月終止、贖回或扣款失敗者，6 個月內不得就同一基金級別新增定期定額。</li>
+          <li>未滿 24 個月終止、贖回或扣款失敗者，6 個月內不得新增同一檔同一級別定期定額；扣款失敗當月未扣款，原契約不終止，餘額足夠時下期繼續照原契約扣款，限制僅及新增。</li>
         </ul>
       </div>
       <button class="agree" type="button" id="agreeBtn" aria-pressed="false">
@@ -1027,7 +1026,7 @@
       <h2 class="lead">請確認申購內容</h2>
       <p class="desc">&nbsp;</p>
       <div class="kv" id="confirmKv"></div>
-      <p class="warn-line">提醒：首次扣款成功後應連續扣款 24 個月；未滿 24 期終止、贖回或扣款失敗者，6 個月內不得就同一基金級別新增定期定額。</p>
+      <p class="warn-line">提醒：首次扣款成功後應連續扣款 24 個月；未滿 24 期終止、贖回或扣款失敗者，6 個月內不得新增同一檔同一級別定期定額。扣款失敗當月未扣款，原契約不終止，下期餘額足夠繼續照原契約扣。</p>
     </div>
     <div class="cta">
       <button class="btn" type="button" id="confirmBtn">確認申購</button>
@@ -1063,11 +1062,11 @@
       <button class="btn ghost" type="button" id="reminderBtn" hidden style="margin-top:12px">查看扣款提醒</button>
       <button class="btn ghost" type="button" id="smsBtn" hidden style="margin-top:12px">查看扣款簡訊</button>
       <button class="btn ghost" type="button" id="statementBtn" hidden style="margin-top:10px">查看申購對帳單</button>
-      <button class="btn ghost" type="button" id="reapplyBtn" hidden style="margin-top:10px">重新申購（換別檔）</button>
       <button class="btn ghost" type="button" id="restartBtn" style="margin-top:10px">重新申購</button>
     </div>
     <div class="cta">
       <button class="btn" type="button" id="ffBtn">快轉至首次扣款日前一天</button>
+      <button class="btn ghost" type="button" id="ff6Btn" hidden>快轉6個月（限制解除）</button>
       <button class="btn ghost" type="button" data-go="home">回首頁</button>
     </div>
   </section>
@@ -1276,7 +1275,8 @@
   ];
   var START_BALANCE = 128450;
   /* 每月系統上限 NT$100,000（6 位數）；基金每月上限更低者照基金。餘額不足不在設定階段擋，
-     前一天提醒可補款；不補款快轉至扣款日即主流程扣款失敗，契約自動終止 */
+     前一天提醒可補款；不補款快轉至扣款日即扣款失敗，當月未扣款、原契約不終止，
+     下期餘額足夠繼續照原契約扣；6個月內只擋新增同一檔同一級別 */
   var AMOUNT_MAX_DIGITS = 6;
   var MONTHLY_SYSTEM_CAP = 100000;
   var state = { fund:null, amount:1000, day:6, risk:[null,null,null], riskDone:false, balanceShown:false,
@@ -1289,10 +1289,8 @@
                 invested:0, navChange:0, holdings:[], holdingsReturn:"home",
                 smsViewed:false, gmailPending:false,
                 cycleStage:"idle", reminderViewed:false, cycleDebited:false,
-                contractTerminated:false, failInfo:null, ban:null, terminatedFund:null, failureBranch:false,
-                failSmsReady:false, failSmsViewed:false, rejectionViewed:false, ff6Done:false,
-                topUpAfterBanDone:false, reapplied:false, reapplying:false,
-                branchSkipped:{} };
+                failInfo:null, ban:null, failureBranch:false,
+                failSmsReady:false, failSmsViewed:false, topUpAfterFailDone:false, ff6Done:false };
   function rrNum(rr){ return parseInt(String(rr).replace("RR",""),10) || 0; }
   function kycPass(){ return state.kycRR > 0 && !!state.fund && rrNum(state.fund.rr) <= state.kycRR; }
   function eligibleFunds(){
@@ -1300,7 +1298,7 @@
       ? FUNDS.filter(function(f){ return rrNum(f.rr) <= state.kycRR; })
       : FUNDS.slice();
   }
-  /* 扣款失敗（未滿24期）：6個月內不得就同一基金級別新增定期定額，換別檔可以 */
+  /* 扣款失敗（未滿24期）：原契約繼續扣款，6個月內只擋新增同一檔同一級別 */
   function addMonths(d, n){
     var y = d.getFullYear(), m = d.getMonth() + n;
     var last = new Date(y, m + 1, 0).getDate();
@@ -1380,38 +1378,26 @@
   /* task list */
   function updateTasks(){
     var fb = state.failureBranch;
+    var failed = state.cycleStage === "failed";
+    var recovered = !!(state.failInfo && state.debitCount >= state.failInfo.period);
     var labels = ["聊天室詢問","銀行首頁","開立信託戶","風險評估","簽署特約",
       "選擇基金","設定定期定額","確認申購","申購完成","查看扣款提醒","快轉至扣款日",
-      fb ? (state.branchSkipped.failSms ? "查看扣款失敗簡訊（已跳過）" : "查看扣款失敗簡訊") : "查看簡訊","查看對帳單",
-      state.branchSkipped.rejection ? "申購同一檔被拒（已跳過）" : "申購同一檔被拒（換別檔可以）",
-      state.branchSkipped.ff6 ? "快轉6個月（已換別檔）" : "快轉6個月",
-      state.branchSkipped.topup ? "模擬補款（已跳過）" : "模擬補款",
-      "重新申購"];
+      failed ? "查看扣款失敗簡訊" : "查看簡訊","查看對帳單",
+      "模擬補款","原契約下期繼續扣款","快轉6個月（限制解除）"];
+    var ff6Settled = state.ff6Done && !failed;
     var done = [state.lineDone, state.homeVisited, state.trustDone, kycPass(), state.agreed, state.pickDone,
                 state.setupDone, state.submitted, state.submitted, state.reminderViewed,
-                state.cycleDebited,
-                fb ? (state.failSmsViewed || !!state.branchSkipped.failSms) : state.smsViewed,
-                state.statementViewed || fb,
-                state.rejectionViewed || !!state.branchSkipped.rejection,
-                state.ff6Done || !!state.branchSkipped.ff6,
-                state.topUpAfterBanDone || !!state.branchSkipped.topup,
-                state.reapplied];
-    /* 扣款失敗分支才顯示後段任務；失敗時沒有對帳單，隱藏該項 */
-    function visible(i){ return fb ? i !== 12 : i < 13; }
+                state.cycleDebited, state.smsViewed, state.statementViewed,
+                state.topUpAfterFailDone || ff6Settled, recovered || ff6Settled,
+                state.ff6Done || !!(state.ban && !banActive())];
+    /* 扣款失敗後才顯示補款與原契約續扣任務；失敗當期沒有對帳單，隱藏該項 */
+    function visible(i){ return i < 13 ? !(i === 12 && failed) : fb; }
     function firstPending(){
       for(var i = 0; i < done.length; i++) if(visible(i) && !done[i]) return i;
       return -1;
     }
     var stepOf = {line:0, home:1, trust:2, risk:3, terms:4, pick:5, fundDetail:5, setup:6, confirm:7, done:8, reminder:9, sms:11, email:12};
     var cur = (currentScreen in stepOf) ? stepOf[currentScreen] : -1;
-    if(fb && !state.reapplied){
-      if(currentScreen === "sms") cur = 11;
-      else if(state.reapplying && (currentScreen === "pick" || currentScreen === "fundDetail"))
-        cur = done[13] ? 16 : 13;
-      else if(state.reapplying && (currentScreen === "setup" || currentScreen === "confirm")) cur = 16;
-      else if(state.contractTerminated && banActive()) cur = done[13] ? 14 : 13;
-      else if(state.contractTerminated) cur = done[15] ? 16 : 15;
-    }
     if(cur === -1 || !visible(cur) || done[cur]){
       cur = firstPending();
     }
@@ -1460,9 +1446,8 @@
       if(state.riskDone) renderRiskResult();
     }
     if(name === "pick"){
-      if(state.contractTerminated) state.reapplying = true;
       renderFunds();
-      $("#pickBack").dataset.go = state.contractTerminated ? "done" : "terms";
+      $("#pickBack").dataset.go = state.submitted ? "done" : "terms";
     }
     if(name === "holdings") renderHoldings();
     if(name === "home") state.homeVisited = true;
@@ -1521,7 +1506,7 @@
       body:"<p>限自然人申購，本國居民及因工作、婚姻、生活長居臺灣的外籍人士皆可。</p><p>請先向銀行、證券商或基金銷售平台開立 TISA 帳戶，再以定期定額方式申購；不接受單筆申購。</p>" },
     { id:"amount", label:"每月金額與 24 月規則", q:"每月金額與 24 個月規則？",
       title:"每月金額與 24 個月規則",
-      body:"<p>每月最低扣款：TISA 級別 NT$1,000、R 級別 NT$3,000；每月依系統上限 NT$100,000，基金上限更低者照基金規定。</p><p>首次扣款成功後應連續扣款 24 個月。未滿 24 個月終止、贖回或扣款失敗者，6 個月內不得就同一基金級別新增定期定額。</p>" },
+      body:"<p>每月最低扣款：TISA 級別 NT$1,000、R 級別 NT$3,000；每月依系統上限 NT$100,000，基金上限更低者照基金規定。</p><p>首次扣款成功後應連續扣款 24 個月。未滿 24 個月終止、贖回或扣款失敗者，6 個月內不得新增同一檔同一級別定期定額；扣款失敗當月未扣款，原契約不終止，餘額足夠時下期繼續照原契約扣款，限制僅及新增。</p>" },
     { id:"funds", label:"可買基金", q:"可以買哪些基金？",
       title:"可買基金",
       body:"<p>目前可申購 TISA 級別 67 檔、R 級別 33 檔，共 100 檔（集保 TISA 帳戶查詢平台，2026/12/29）。</p>",
@@ -1772,11 +1757,9 @@
     ]);
     var warn = $("#detailWarn");
     if(banned){
-      state.rejectionViewed = true;
       warn.hidden = false;
-      warn.textContent = "申購被拒絕：未滿24期扣款失敗，6個月內（至 " + dateStr(state.ban.untilDate) +
-        " 前）不得就同一基金級別新增定期定額。請改選其他基金，或快轉6個月後再重新申購同一檔。";
-      updateTasks();
+      warn.textContent = "新增被拒絕：扣款失敗未滿24期，6個月內（至 " + dateStr(state.ban.untilDate) +
+        " 前）不得新增同一檔同一級別定期定額。原契約不受影響、繼續扣款；如需新增請改選其他基金。";
     } else if(over){
       warn.hidden = false;
       warn.textContent = "此基金風險等級為 " + f.rr + "，高於您的評估結果 " + state.kycType +
@@ -1827,7 +1810,7 @@
         '<div class="meta">' + esc(f.org) + ' · ' + f.type + ' · 風險等級 <b>' + f.rr + '</b> · 經理費 <b>' + feeText(f) + '</b><br>' +
         '最低 <b>NT$' + fmt(f.min) + '</b> · 每月上限 <b>' + maxText(f) + '</b> · 僅定期定額' +
         (isBanned(f)
-          ? '<span class="over">未滿24期扣款失敗，6個月內（至 ' + dateStr(state.ban.untilDate) + ' 前）不得新增同一基金級別</span>'
+          ? '<span class="over">扣款失敗，6個月內（至 ' + dateStr(state.ban.untilDate) + ' 前）不得新增同一檔同一級別（原契約繼續扣款）</span>'
           : '') +
         '</div>';
       b.addEventListener("click", function(){ setFund(f); go("fundDetail"); });
@@ -2027,18 +2010,17 @@
   });
 
   function renderDone(){
-    var term = state.contractTerminated;
-    /* 終止契約顯示原基金，不受重新申購時改選其他基金影響 */
-    var dispFund = (term && state.terminatedFund) ? state.terminatedFund : state.fund;
+    var failed = state.cycleStage === "failed";
+    var recovered = !!(state.failInfo && state.debitCount >= state.failInfo.period);
     var mark = $("#doneMark");
-    mark.classList.toggle("warn", term);
-    mark.innerHTML = term ? "!" :
+    mark.classList.toggle("warn", failed);
+    mark.innerHTML = failed ? "!" :
       '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>';
-    $("#doneTitle").textContent = term ? "契約已自動終止" : "申購成功";
+    $("#doneTitle").textContent = failed ? "扣款失敗" : "申購成功";
     $("#contractNo").textContent = "契約編號 " + state.contractNo +
-      (term ? " · 已自動終止，不能恢復" : "");
+      (failed ? " · 原契約繼續有效" : "");
     var rows = [
-      ["申購基金", esc(dispFund.name)],
+      ["申購基金", esc(state.fund.name)],
       ["每月扣款金額", "NT$ " + fmt(state.amount), true],
       ["扣款日期", "每月 " + state.day + " 日"],
       ["首次扣款日", dateStr(state.firstDate)],
@@ -2047,28 +2029,27 @@
     ];
     if(state.debitCount > 0)
       rows.push(["扣款進度", state.debitCount + " / 24 期", true]);
-    if(term && state.failInfo){
-      rows.push(["契約狀態", "已自動終止（不能恢復）", "red"]);
+    if(failed && state.failInfo){
+      rows.push(["契約狀態", "有效，原契約繼續扣款", true]);
       rows.push(["扣款失敗日", dateStr(state.failInfo.date)]);
       rows.push(["失敗原因", "扣款帳戶餘額不足", "red"]);
       rows.push(["應扣金額", "NT$ " + fmt(state.failInfo.amount)]);
-      rows.push(["帳戶餘額", "NT$ " + fmt(state.failInfo.balance), "red"]);
+      rows.push(["失敗時餘額", "NT$ " + fmt(state.failInfo.balance), "red"]);
       rows.push(["還差金額", "NT$ " + fmt(state.failInfo.shortfall), "red"]);
-      rows.push(["同一基金限制", banActive()
-        ? "未滿24期，至 " + dateStr(state.ban.untilDate) + " 前不得新增同一基金級別"
-        : "6個月限制已解除，可重新申購同一檔", banActive() ? "red" : true]);
-    } else {
-      if(state.debitCount > 0)
-        rows.push(["下次扣款日", state.debitCount >= 24 ? "已完成 24 期" : dateStr(state.nextDate)]);
-      if(banActive())
-        rows.push(["原基金限制", "「" + esc(state.ban.fundName) + "」至 " +
-          dateStr(state.ban.untilDate) + " 前不得新增同一基金級別", "red"]);
+    } else if(state.failInfo){
+      rows.push(["最近扣款失敗", dateStr(state.failInfo.date) + "（原契約繼續扣款）"]);
     }
+    rows.push(["下次扣款日", state.debitCount >= 24 ? "已完成 24 期" : dateStr(state.nextDate)]);
+    if(banActive())
+      rows.push(["新增限制", "至 " + dateStr(state.ban.untilDate) +
+        " 前不得新增同一檔同一級別（原契約不受影響）", "red"]);
+    else if(state.ban && state.failInfo)
+      rows.push(["新增限制", "6個月新增限制已解除", true]);
     $("#doneKv").innerHTML = kv(rows);
     $("#debitCount").textContent = String(state.debitCount);
     $("#debitRatio").textContent = state.debitCount + " / 24";
     $("#debitBar").style.width = (100 * state.debitCount / 24) + "%";
-    $("#firstDebitCap").textContent = term && state.failInfo
+    $("#firstDebitCap").textContent = failed && state.failInfo
       ? "扣款失敗 " + dateStr(state.failInfo.date)
       : state.debitCount > 0
         ? "最近扣款 " + dateStr(state.lastDate)
@@ -2078,55 +2059,57 @@
     var value = Math.round(state.units * (state.lastNav || 0));
     $("#holdValue").textContent = "NT$ " + fmt(value);
     fitNumeric($("#holdValue"));
-    $("#homeFundSub").textContent = dispFund.name + (term ? "（契約已終止）" : "");
+    $("#homeFundSub").textContent = state.fund.name +
+      (failed ? "（本期扣款失敗，原契約繼續）" : "");
     $("#homeFundVal").textContent = "NT$ " + fmt(value);
     fitNumeric($("#homeFundVal"));
-    $("#mineText").innerHTML = esc(dispFund.name) +
+    $("#mineText").innerHTML = esc(state.fund.name) +
       '<span class="sub">每月 NT$ ' + fmt(state.amount) + " · 已扣款 " + state.debitCount +
       " / 24 期 · 持有 " + fmtUnits(state.units) + " 單位" +
-      (term ? " · 契約已自動終止" : "") + "</span>";
+      (failed ? " · 本期扣款失敗，原契約繼續" : "") + "</span>";
     $("#mineContractBtn").hidden = false;
     var ff = $("#ffBtn");
     ff.disabled = false;
-    if(term && banActive()){
-      ff.textContent = "快轉6個月（至 " + dateStr(state.ban.untilDate) + "）";
-    } else if(term){
-      ff.textContent = "重新申購";
-    } else if(state.debitCount >= 24){
+    if(state.debitCount >= 24){
       ff.textContent = "已完成 24 期扣款";
       ff.disabled = true;
     } else if(state.cycleStage === "reminded"){
       ff.textContent = (state.debitCount === 0 ? "快轉至首次扣款日（" : "快轉至扣款日（") +
         dateStr(state.nextDate) + "）";
     } else {
-      ff.textContent = (state.debitCount === 0 ? "快轉至首次扣款日前一天（" : "快轉至扣款日前一天（") +
-        dateStr(reminderDate()) + "）";
+      var pfx = (state.failInfo && !recovered) ? "下期" : (state.debitCount === 0 ? "首次" : "");
+      ff.textContent = "快轉至" + pfx + "扣款日前一天（" + dateStr(reminderDate()) + "）";
     }
-    /* 終止後補款只在快轉6個月後出現，補款不能恢復已終止契約 */
-    $("#doneTopUpBtn").hidden = term
-      ? !(state.ff6Done && !state.topUpAfterBanDone)
-      : !(state.submitted && state.debitCount < 24 && state.balance < state.amount);
-    $("#reapplyBtn").hidden = !(term && banActive());
-    $("#restartBtn").hidden = term;
+    /* 失敗後兩快轉選項：下期扣款日前一天提醒（ffBtn），或快轉6個月跳過限制期間 */
+    var ff6 = $("#ff6Btn");
+    ff6.hidden = !(banActive() && state.debitCount < 24 && state.cycleStage !== "reminded");
+    if(!ff6.hidden)
+      ff6.textContent = "快轉6個月（至 " + dateStr(state.ban.untilDate) + "，限制解除）";
+    /* 餘額不足時可模擬補款；失敗後補款，下期照原契約繼續扣 */
+    $("#doneTopUpBtn").hidden =
+      !(state.submitted && state.debitCount < 24 && state.balance < state.amount);
+    $("#restartBtn").hidden = false;
     $("#smsBtn").hidden = !(state.statementReady || state.failSmsReady);
     $("#smsBtn").textContent = state.failSmsReady ? "查看扣款失敗簡訊" : "查看扣款簡訊";
     $("#statementBtn").hidden = !state.statementReady;
     if(typeof evState !== "undefined" && evState)
-      $("#evMissingBtn").disabled = term || evState.handled.missing;
+      $("#evMissingBtn").disabled = evState.handled.missing;
     updateReminderUI();
     renderHoldings();
   }
-  /* 模擬補款：提醒時補款可避免失敗；契約終止後須先快轉6個月，補款不能恢復原契約 */
+  /* 模擬補款：提醒時補款可避免失敗；失敗後補款，下期照原契約繼續扣 */
   function simulateTopUp(){
     state.balance += 100000;
     state.balanceShown = true;
-    if(state.contractTerminated && state.ff6Done) state.topUpAfterBanDone = true;
+    if(state.failureBranch && state.cycleStage === "failed") state.topUpAfterFailDone = true;
     updateBalanceUI();
     if(currentScreen === "reminder") renderReminder();
     renderDone();
     var st = $("#eventStatus");
     st.textContent = "已模擬補款 NT$100,000，帳戶餘額 NT$ " + fmt(state.balance) + "。" +
-      (state.contractTerminated ? "原契約已終止不能恢復，可重新申購同一檔基金。" : "");
+      (state.cycleStage === "failed"
+        ? "原契約繼續有效，下次扣款日 " + dateStr(state.nextDate) + " 將照原契約扣款。"
+        : "");
     st.classList.remove("err");
     st.classList.add("show");
     updateTasks();
@@ -2142,18 +2125,10 @@
       go("setup");
       return;
     }
-    /* 扣款失敗後重新申購完成：未走的分支步驟標示跳過，任務表不卡住 */
-    if(state.failureBranch && !state.reapplied){
-      if(!state.failSmsViewed) state.branchSkipped.failSms = true;
-      if(!state.rejectionViewed) state.branchSkipped.rejection = true;
-      if(!state.ff6Done) state.branchSkipped.ff6 = true;
-      if(!state.topUpAfterBanDone) state.branchSkipped.topup = true;
-      state.reapplied = true;
-    }
-    state.reapplying = false;
-    state.contractTerminated = false;
+    state.failureBranch = false;
     state.failInfo = null;
-    state.terminatedFund = null;
+    state.topUpAfterFailDone = false;
+    state.ff6Done = false;
     state.failSmsReady = false;
     state.statementReady = false;
     state.gmailPending = false;
@@ -2239,8 +2214,7 @@
         '<span>完成定期定額申購並扣款後，<br>持有單位、平均成本淨值、市值與損益會顯示在這裡。</span></div>';
       return;
     }
-    var holdFund = (state.contractTerminated && state.terminatedFund)
-      ? state.terminatedFund : state.fund;
+    var holdFund = state.fund;
     var value = Math.round(state.units * (state.lastNav || 0));
     var pnl = value - state.invested;
     var rate = state.invested > 0 ? pnl / state.invested : 0;
@@ -2275,8 +2249,8 @@
           (pnl > 0 ? "red" : (pnl < 0 ? "green" : "")) + '">' + fmtSigned(pnl) +
           (state.invested > 0 ? '（' + fmtPct(rate) + '）' : '') + '</span></div>' +
         '<div class="row"><span class="k">已扣款期數</span><span class="v">' + state.debitCount + ' / 24 期</span></div>' +
-        (state.contractTerminated
-          ? '<div class="row"><span class="k">契約狀態</span><span class="v red">已自動終止（不能恢復）</span></div>'
+        (state.cycleStage === "failed"
+          ? '<div class="row"><span class="k">契約狀態</span><span class="v">有效 · 本期未扣款，下期繼續扣款</span></div>'
           : '') +
       '</div>';
     if(state.holdings.length){
@@ -2341,8 +2315,8 @@
     if(short){
       warn.textContent = "餘額不足，還差 NT$ " + fmt(state.amount - state.balance) +
         "，請於 " + dateStr(state.nextDate) + " 前存入或模擬補款。" +
-        "不補款快轉將扣款失敗，契約自動終止不能恢復；" +
-        "未滿24期，6個月內不得新增同一級別。";
+        "不補款快轉將扣款失敗，本期沒扣到、原契約不終止，" +
+        "下期餘額足夠繼續照原契約扣；6個月內不得新增同一檔同一級別。";
       warn.classList.add("show");
     } else {
       warn.textContent = "";
@@ -2357,7 +2331,7 @@
   }
   /* 第一段：快轉至扣款日前一天，跳大樹銀行扣款提醒；每月先提醒，當期任務重新重置 */
   function fastForwardToReminder(){
-    if(!state.submitted || !state.fund || state.debitCount >= 24 || state.contractTerminated) return;
+    if(!state.submitted || !state.fund || state.debitCount >= 24) return;
     if(state.cycleStage === "reminded"){ openReminder(); return; }
     advanceSimTo(reminderDate());
     notifTimers.forEach(clearTimeout);
@@ -2383,17 +2357,17 @@
     $("#reminderNotif").classList.add("show");
   }
   function openReminder(){
-    if(!state.submitted || !state.fund || state.contractTerminated || state.cycleStage !== "reminded") return;
+    if(!state.submitted || !state.fund || state.cycleStage !== "reminded") return;
     $("#reminderNotif").classList.remove("show");
     renderReminder();
     state.reminderViewed = true;
     updateTasks();
     go("reminder");
   }
-  /* 第二段：快轉至扣款日。餘額不足即扣款失敗（主流程）：契約自動終止不能恢復，
-     未滿24期6個月內不得新增同一基金級別，換別檔可以；成功則跳簡訊與對帳單 */
+  /* 第二段：快轉至扣款日。餘額不足即扣款失敗：當月未扣款、原契約不終止，
+     下期餘額足夠繼續照原契約扣；6個月內只擋新增同一檔同一級別。成功則跳簡訊與對帳單 */
   function fastForward(){
-    if(!state.submitted || !state.fund || state.debitCount >= 24 || state.contractTerminated) return;
+    if(!state.submitted || !state.fund || state.debitCount >= 24) return;
     if(state.cycleStage !== "reminded"){ fastForwardToReminder(); return; }
     /* 跳到扣款日：逐日漲跌後，當天淨值即成交淨值 */
     advanceSimTo(state.nextDate);
@@ -2401,10 +2375,9 @@
     if(state.balance < state.amount){
       var period = state.debitCount + 1;
       var shortfall = state.amount - state.balance;
-      state.contractTerminated = true;
-      state.terminatedFund = state.fund;
+      var failDate = state.nextDate;
       state.failureBranch = true;
-      state.cycleStage = "terminated";
+      state.cycleStage = "failed";
       state.reminderViewed = true;
       state.cycleDebited = true;
       state.smsViewed = false;
@@ -2412,25 +2385,30 @@
       state.failSmsReady = true;
       state.statementReady = false;
       state.gmailPending = false;
-      state.failInfo = { period: period, date: state.nextDate, amount: state.amount,
+      state.topUpAfterFailDone = false;
+      state.ff6Done = false;
+      state.failInfo = { period: period, date: failDate, amount: state.amount,
         balance: state.balance, shortfall: shortfall };
       state.ban = { fundNo: state.fund.no, fundName: state.fund.name,
-        untilDate: addMonths(state.nextDate, 6) };
+        untilDate: addMonths(failDate, 6) };
+      /* 原契約不終止：下期照原契約繼續扣，失敗當月不計期數 */
+      state.nextDate = new Date(failDate.getFullYear(), failDate.getMonth() + 1, state.day);
       $("#reminderNotif").classList.remove("show");
       $("#gmailNotif").classList.remove("show");
-      $("#smsDate").textContent = dateStr(state.nextDate) + " 上午 9:41";
+      $("#smsDate").textContent = dateStr(failDate) + " 上午 9:41";
       $("#smsBubble").innerHTML =
         "【大樹銀行】您申購之「<b>" + esc(state.fund.name) + "</b>」定期定額第 " + period +
         " 期扣款失敗。失敗原因：扣款帳戶 ****1234 餘額不足，應扣 <b>NT$ " + fmt(state.amount) +
         "</b>，帳戶餘額 <b>NT$ " + fmt(state.balance) + "</b>，還差 <b>NT$ " + fmt(shortfall) +
-        "</b>。契約已自動終止，不能恢復。未滿24期，6個月內（至 " + dateStr(state.ban.untilDate) +
-        " 前）不得就同一基金級別新增定期定額；換別檔基金可以重新申購。契約編號 " + state.contractNo + "。";
+        "</b>。本期未扣款，原契約不終止、繼續有效；下次扣款日 " + dateStr(state.nextDate) +
+        "，餘額足夠將照原契約扣款。6個月內（至 " + dateStr(state.ban.untilDate) +
+        " 前）不得新增同一檔同一級別定期定額，原契約扣款不受影響。契約編號 " + state.contractNo + "。";
       $("#smsNotifBody").textContent = "定期定額扣款失敗：餘額不足，還差 NT$ " + fmt(shortfall);
       $("#smsNotif").setAttribute("aria-label", "簡訊通知：大樹銀行扣款失敗");
       renderDone();
-      st.textContent = dateStr(state.nextDate) + " · 第 " + period +
+      st.textContent = dateStr(failDate) + " · 第 " + period +
         " 期扣款失敗：餘額不足還差 NT$ " + fmt(shortfall) +
-        "。契約已自動終止，不能恢復。";
+        "。原契約繼續有效，下次扣款日 " + dateStr(state.nextDate) + "。";
       st.classList.add("err");
       st.classList.add("show");
       updateTasks();
@@ -2438,6 +2416,8 @@
       $("#smsNotif").classList.add("show");
       return;
     }
+    state.failSmsReady = false;
+    state.failSmsViewed = false;
     state.cycleStage = "idle";
     state.cycleDebited = true;
     $("#reminderNotif").classList.remove("show");
@@ -2491,34 +2471,101 @@
         $("#smsNotif").classList.add("show");
     }, 600);
   }
-  /* 快轉6個月：跳過同一基金限制，之後模擬補款重新申購 */
+  /* 第二選項：快轉6個月跳過新增限制期間。期間原契約每月照常扣款，
+     餘額足夠才成功、不足該月未扣款不計期數；結束顯示逐月結果與限制解除。
+     期間內的失敗不延長本次限制，限制於原到期日解除。 */
   function fastForward6Months(){
-    if(!state.contractTerminated || !banActive()) return;
-    advanceSimTo(state.ban.untilDate);
+    if(!state.submitted || !state.fund || !banActive() ||
+       state.debitCount >= 24 || state.cycleStage === "reminded") return;
+    var until = state.ban.untilDate;
+    var lines = [], ok = 0, fail = 0, lastSuccess = null, lastFailed = false;
+    while(state.nextDate <= until && state.debitCount < 24){
+      var d = state.nextDate;
+      advanceSimTo(d);
+      var period = state.debitCount + 1;
+      if(state.balance >= state.amount){
+        state.balance -= state.amount;
+        state.debitCount += 1;
+        state.lastDate = d;
+        state.lastUnits = state.amount / state.lastNav;
+        state.units += state.lastUnits;
+        state.invested += state.amount;
+        state.holdings.push({ period: state.debitCount, date: dateStr(d),
+          amount: state.amount, nav: state.lastNav, change: state.navChange,
+          units: state.lastUnits });
+        ok++; lastFailed = false;
+        lastSuccess = { period: state.debitCount, date: d,
+          nav: state.lastNav, units: state.lastUnits };
+        lines.push(dateStr(d) + " 第 " + period + " 期扣款成功 NT$ " +
+          fmt(state.amount) + "，餘額 NT$ " + fmt(state.balance));
+      } else {
+        var shortfall = state.amount - state.balance;
+        state.failInfo = { period: period, date: d, amount: state.amount,
+          balance: state.balance, shortfall: shortfall };
+        fail++; lastFailed = true;
+        lines.push(dateStr(d) + " 第 " + period +
+          " 期扣款失敗（餘額不足，還差 NT$ " + fmt(shortfall) + "），本期未扣款");
+      }
+      state.nextDate = new Date(d.getFullYear(), d.getMonth() + 1, state.day);
+    }
+    advanceSimTo(until);
+    if(!lines.length) lines.push("限制期間內無扣款日");
     state.ff6Done = true;
-    if(!state.rejectionViewed) state.branchSkipped.rejection = true;
-    $("#smsNotif").classList.remove("show");
+    state.cycleStage = lastFailed ? "failed" : "idle";
+    state.reminderViewed = true;
+    state.cycleDebited = true;
+    state.smsViewed = false;
+    state.statementViewed = false;
+    state.failSmsViewed = false;
+    state.failSmsReady = lastFailed;
+    state.statementReady = !!lastSuccess;
+    state.gmailPending = false;
+    if(lastFailed) state.topUpAfterFailDone = false;
+    var tail = state.debitCount >= 24
+      ? "已完成 24 期扣款"
+      : "原契約繼續有效，下次扣款日 " + dateStr(state.nextDate);
+    $("#reminderNotif").classList.remove("show");
+    $("#gmailNotif").classList.remove("show");
+    $("#smsDate").textContent = dateStr(until) + " 上午 9:41";
+    $("#smsBubble").innerHTML =
+      "【大樹銀行】您申購之「<b>" + esc(state.fund.name) + "</b>」快轉6個月結果：" +
+      "扣款成功 " + ok + " 期、失敗 " + fail + " 期，進度 " + state.debitCount +
+      " / 24 期。" + tail + "。新增同一檔同一級別限制已於 " + dateStr(until) +
+      " 解除。契約編號 " + state.contractNo + "。";
+    $("#smsNotifBody").textContent = "快轉6個月：成功 " + ok + " 期、失敗 " + fail +
+      " 期，新增限制已解除";
+    $("#smsNotif").setAttribute("aria-label", "簡訊通知：大樹銀行快轉6個月結果");
+    if(lastSuccess){
+      $("#mailDate").textContent = dateStr(lastSuccess.date);
+      $("#mailLead").textContent = "您的 TISA 定期定額第 " + lastSuccess.period +
+        " 期扣款已成功，申購明細如下。";
+      $("#mailKv").innerHTML = kv([
+        ["申購基金", esc(state.fund.name)],
+        ["契約編號", state.contractNo],
+        ["扣款金額", "NT$ " + fmt(state.amount), true],
+        ["扣款日期", dateStr(lastSuccess.date)],
+        ["成交淨值（模擬）", fmtUnits(lastSuccess.nav)],
+        ["申購單位數", fmtUnits(lastSuccess.units)],
+        ["累計持有單位", fmtUnits(state.units)],
+        ["扣款進度", state.debitCount + " / 24 期", true],
+        ["下次扣款日", state.debitCount >= 24 ? "已完成 24 期" : dateStr(state.nextDate)]
+      ]);
+    }
+    updateBalanceUI();
     renderDone();
     var st = $("#eventStatus");
-    st.textContent = dateStr(state.ban.untilDate) +
-      " · 已快轉6個月，同一基金限制解除。請先模擬補款，再重新申購。";
-    st.classList.remove("err");
+    st.innerHTML = "已快轉6個月至 " + dateStr(until) + "，新增限制解除。<br>" +
+      lines.join("<br>") + "<br>" + tail + "。";
+    st.classList.toggle("err", lastFailed);
     st.classList.add("show");
     updateTasks();
+    go("done");
+    /* 六個月逐月結果直接捲入畫面，不讓使用者自己找 */
+    st.scrollIntoView({ block: "center" });
+    $("#smsNotif").classList.add("show");
   }
-  function startReapply(){
-    if(!state.contractTerminated) return;
-    state.reapplying = true;
-    $("#smsNotif").classList.remove("show");
-    updateTasks();
-    go("pick");
-  }
-  $("#ffBtn").addEventListener("click", function(){
-    if(state.contractTerminated && banActive()) fastForward6Months();
-    else if(state.contractTerminated) startReapply();
-    else fastForward();
-  });
-  $("#reapplyBtn").addEventListener("click", startReapply);
+  $("#ffBtn").addEventListener("click", fastForward);
+  $("#ff6Btn").addEventListener("click", fastForward6Months);
   $("#reminderNotif").addEventListener("click", openReminder);
   $("#homeReminder").addEventListener("click", openReminder);
   $("#reminderBtn").addEventListener("click", openReminder);
@@ -2617,7 +2664,7 @@
   }
 
   $("#evMissingBtn").addEventListener("click", function(){
-    if(evState.handled.missing || !state.submitted || state.contractTerminated) return;
+    if(evState.handled.missing || !state.submitted) return;
     evState.active = "missing"; evState.step = 1;
     renderEventSteps();
     $("#mineText").innerHTML = "尚無申購結果（情境演練）" +
@@ -2700,19 +2747,13 @@
     state.cycleStage = "idle";
     state.reminderViewed = false;
     state.cycleDebited = false;
-    state.contractTerminated = false;
     state.failInfo = null;
     state.ban = null;
-    state.terminatedFund = null;
     state.failureBranch = false;
     state.failSmsReady = false;
     state.failSmsViewed = false;
-    state.rejectionViewed = false;
+    state.topUpAfterFailDone = false;
     state.ff6Done = false;
-    state.topUpAfterBanDone = false;
-    state.reapplied = false;
-    state.reapplying = false;
-    state.branchSkipped = {};
     renderLine();
     notifTimers.forEach(clearTimeout);
     notifTimers = [];
@@ -2725,8 +2766,8 @@
     $("#statementBtn").hidden = true;
     $("#smsBtn").hidden = true;
     $("#doneTopUpBtn").hidden = true;
+    $("#ff6Btn").hidden = true;
     $("#reminderTopUpBtn").hidden = true;
-    $("#reapplyBtn").hidden = true;
     $("#restartBtn").hidden = false;
     $("#smsBtn").textContent = "查看扣款簡訊";
     $("#doneMark").classList.remove("warn");
